@@ -166,6 +166,10 @@ export const TOOLS = [
         if (budget && mp) { if (mp <= budget) { s += 0.05; reasons.push(`예산 안 (최저 ${mp.toLocaleString()}원~)`); } else if (mp > budget * 1.3) s -= 0.1; }
         if (st.pref_days.length && p.schedule_text && st.pref_days.some((d) => p.schedule_text.includes(d))) { s += 0.04; reasons.push(`${st.pref_days.join('·')}요일 공연 있음`); }
         if (profile.top_venues.some((v) => v.name === p.venue)) { s += 0.05; reasons.push(`자주 가는 ${p.venue}`); }
+        // 정식 장기 공연을 하루짜리 행사·단원 발표회보다 앞에
+        const run = (Date.parse(p.end_date) - Date.parse(p.start_date)) / 864e5;
+        if (run >= 28) s += 0.08; else if (run >= 7) s += 0.03; else if (run < 2) s -= 0.08;
+        if (/청소년|단원|발표회|정기공연|동아리|학생/.test(p.title)) s -= 0.15;
         if (/어린이|아동|키즈|가족뮤지컬/.test(`${p.title} ${p.venue || ''}`) && !st.fav_styles.includes('가족')) s -= 0.5;
         const REG = { '서울': ['서울'], '경기·인천': ['경기', '인천'], '부산': ['부산'], '대구': ['대구'], '광주': ['광주'], '대전': ['대전'] };
         const want = REG[st.region] || (st.region === '기타' || !st.region ? null : null);
