@@ -1,0 +1,21 @@
+{
+  "name": "ticat-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/index.js",
+    "job:sync": "node src/jobs.js sync",
+    "job:radar": "node src/jobs.js radar",
+    "check": "node --check src/index.js && node --check src/agent.js && node --check src/tools.js && node --check src/kopis.js && node --check src/jobs.js && node --check src/db.js && node --check src/push.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.60.0",
+    "@supabase/supabase-js": "^2.45.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.0",
+    "fast-xml-parser": "^4.5.0",
+    "web-push": "^3.6.7"
+  }
+}
