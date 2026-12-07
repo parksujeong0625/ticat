@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { db } from './db.js';
 import { toolByName, toolSchemas } from './tools.js';
 
-const client = new Anthropic(); // ANTHROPIC_API_KEY
+const client = new Anthropic({ apiKey: (process.env.ANTHROPIC_API_KEY || '').replace(/\s+/g, '') });
 const MODEL = process.env.TICAT_MODEL || 'claude-sonnet-5-5';
 const MAX_TOOL_CALLS = 15;
 const MAX_TURNS = 6;

@@ -87,7 +87,7 @@ app.post('/jobs/:name', async (req, res) => {
 // 진단: 키 값은 노출하지 않고 연결 상태만 보여준다
 app.get('/debug/status', async (_req, res) => {
   const kind = (v = '') => {
-    v = v.trim();
+    v = v.replace(/\s+/g, '');
     if (v.startsWith('sb_secret_')) return 'supabase secret (OK)';
     if (v.startsWith('sb_publishable_')) return 'supabase publishable (공개키 - 틀림)';
     if (v.startsWith('eyJ')) { try { return 'legacy JWT role=' + JSON.parse(Buffer.from(v.split('.')[1], 'base64url').toString()).role; } catch { return 'JWT?'; } }
@@ -95,8 +95,8 @@ app.get('/debug/status', async (_req, res) => {
     return v ? `알 수 없음(${v.length}자)` : '없음';
   };
   const out = { jobs: running ? 'running' : 'idle', env: { supabase: kind(process.env.SUPABASE_SERVICE_ROLE_KEY), anthropic: kind(process.env.ANTHROPIC_API_KEY), kopis: process.env.KOPIS_API_KEY ? `${process.env.KOPIS_API_KEY.trim().length}자` : '없음' } };
-  try { const { count, error } = await db.from('ticat_performances').select('id', { count: 'exact', head: true }); out.db = error ? `error: ${error.message}` : `ok, ${count} shows`; } catch (e) { out.db = `error: ${e.message}`; }
-  try { const t = Date.now(); const rows = await listMusicals({ rows: 5 }); out.kopis = `ok, ${rows.length} rows, ${Date.now() - t}ms`; } catch (e) { out.kopis = `error: ${e.code || ''} ${e.message}`; }
+  try { const { count, error } = await db.from('ticat_performances').select('id', { count: 'exact', head: true }); out.db = error ? `error (${error.code || 'db'})` : `ok, ${count} shows`; } catch (e) { out.db = `error (${e.name})`; }
+  try { const t = Date.now(); const rows = await listMusicals({ rows: 5 }); out.kopis = `ok, ${rows.length} rows, ${Date.now() - t}ms`; } catch (e) { out.kopis = `error (${e.code || e.name})`; }
   res.json(out);
 });
 

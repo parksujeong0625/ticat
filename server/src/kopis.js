@@ -3,7 +3,7 @@
 import { XMLParser } from 'fast-xml-parser';
 
 const BASE = 'http://www.kopis.or.kr/openApi/restful';
-const KEY = process.env.KOPIS_API_KEY;
+const KEY = (process.env.KOPIS_API_KEY || '').replace(/\s+/g, '');
 const parser = new XMLParser({ ignoreAttributes: true, trimValues: true });
 
 const ymd = (d) => d.toISOString().slice(0, 10).replaceAll('-', '');
