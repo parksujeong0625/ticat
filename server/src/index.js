@@ -2,7 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import { db, userFromRequest } from './db.js';
 import { runAgent } from './agent.js';
-import { computeProfile } from './tools.js';
+import { computeProfile, toolByName } from './tools.js';
 import { syncKopis, castRadar } from './jobs.js';
 import { listMusicals } from './kopis.js';
 
@@ -65,6 +65,15 @@ app.get('/api/home', auth, async (req, res) => {
     db.from('ticat_notifications').select('id,kind,title,body,url,created_at,read_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(5),
   ]);
   res.json({ profile, watches: watches.data || [], notifications: notes.data || [] });
+});
+
+// 홈 추천 카드 (LLM 없이 바로 계산)
+app.get('/api/recommend', auth, async (req, res) => {
+  try {
+    const days = Math.min(+req.query.days || 30, 90);
+    const to = new Date(Date.now() + days * 864e5).toISOString().slice(0, 10);
+    res.json(await toolByName.recommend_performance.run({ to, k: +req.query.k || 5 }, { userId: req.user.id }));
+  } catch (e) { console.error('recommend', e); res.status(500).json({ error: '추천을 만들지 못했어요' }); }
 });
 
 // 푸시 구독 등록

@@ -12,8 +12,13 @@ async function myTickets(userId) {
 }
 
 // 관람 기록에서 Fan Profile 계산 (7장의 피처 중 v0 부분)
+export async function getPrefs(userId) {
+  const { data } = await db.from('ticat_profiles').select('*').eq('id', userId).maybeSingle();
+  return data || {};
+}
+
 export async function computeProfile(userId) {
-  const t = await myTickets(userId);
+  const [t, prefs] = await Promise.all([myTickets(userId), getPrefs(userId)]);
   const now = Date.now();
   const w = (d) => (d ? 0.5 ** ((now - Date.parse(d)) / (365 * 864e5)) : 0.5); // 반감기 1년
   const actor = {}, venue = {}, slot = {}, titles = {};
@@ -35,7 +40,13 @@ export async function computeProfile(userId) {
   const median = prices.length ? prices[Math.floor(prices.length / 2)] : null;
   const total = Object.values(actor).reduce((s, v) => s + v, 0) || 1;
   const rewatch = Object.values(titles).filter((c) => c >= 2).length / (Object.keys(titles).length || 1);
-  const topActors = top(actor, 5).map(([name, v]) => ({ name, affinity: +(v / total).toFixed(2), count: t.filter((k) => (k.cast || []).includes(name)).length }));
+  const topActors = top(actor, 5).map(([name, v]) => ({ name, affinity: +(v / total).toFixed(2), count: t.filter((k) => (k.cast || []).includes(name)).length, source: 'tickets' }));
+  // 내 정보에 직접 적은 좋아하는 배우: 관람 기록이 없어도 반영 (기록이 있으면 가산)
+  for (const name of prefs.fav_actors || []) {
+    const hit = topActors.find((a) => a.name === name);
+    if (hit) { hit.affinity = +Math.min(1, hit.affinity + 0.15).toFixed(2); hit.source = 'tickets+stated'; }
+    else topActors.push({ name, affinity: 0.3, count: 0, source: 'stated' });
+  }
   const yearly = t.length ? t.filter((k) => k.show_date && Date.parse(k.show_date) > now - 365 * 864e5).length : 0;
   return {
     ticket_count: t.length,
@@ -47,7 +58,12 @@ export async function computeProfile(userId) {
     yearly_count: yearly,
     fan_type: topActors[0]?.affinity >= 0.35 ? '배우 중심 팬' : rewatch >= 0.4 ? '작품 중심 팬' : '탐색형 팬',
     heavy: yearly >= 24 ? '헤비' : yearly >= 6 ? '미들' : '라이트',
-    confidence: t.length >= 10 ? 'high' : t.length >= 3 ? 'medium' : 'low',
+    confidence: t.length >= 10 ? 'high' : t.length >= 3 || (prefs.fav_actors || []).length ? 'medium' : 'low',
+    stated: {
+      fav_actors: prefs.fav_actors || [], fav_shows: prefs.fav_shows || [], fav_styles: prefs.fav_styles || [],
+      pref_days: prefs.pref_days || [], pref_time: prefs.pref_time || null, budget_per_show: prefs.budget_per_show || null,
+      seat_pref: prefs.seat_pref || null, region: prefs.region || null,
+    },
   };
 }
 
@@ -55,7 +71,7 @@ export const TOOLS = [
   {
     name: 'get_user_profile',
     grade: 'R',
-    description: '사용자의 Fan Profile(선호 배우, 선호 시간대, 가격 중앙값, 재관람 성향, 팬 유형)을 관람 티켓 기록으로 계산해 돌려준다. 추천·검색·감시 전에 먼저 호출한다.',
+    description: '사용자의 Fan Profile을 돌려준다. 관람 티켓 기록으로 계산한 값(선호 배우, 시간대, 가격 중앙값, 재관람 성향)과 사용자가 내 정보에 직접 적은 취향(stated: 좋아하는 배우·작품·스타일, 선호 요일·시간, 1회 예산, 좌석)을 함께 준다. 추천·검색·감시 전에 먼저 호출한다.',
     input_schema: { type: 'object', properties: {} },
     run: async (_args, ctx) => computeProfile(ctx.userId),
   },
@@ -134,18 +150,28 @@ export const TOOLS = [
     },
     run: async ({ from = today(), to = plusDays(30), k = 3, exclude_seen = true }, ctx) => {
       const [profile, tickets] = await Promise.all([computeProfile(ctx.userId), myTickets(ctx.userId)]);
-      const { data } = await db.from('ticat_performances').select('id,title,venue,start_date,end_date,cast_text,price_text,poster,booking_links,is_original').lte('start_date', to).gte('end_date', from).limit(300);
+      const { data } = await db.from('ticat_performances').select('id,title,venue,start_date,end_date,cast_text,price_text,poster,booking_links,is_original,is_license,schedule_text').lte('start_date', to).gte('end_date', from).limit(600);
       const seen = new Set(tickets.map((t) => t.title));
+      const st = profile.stated;
+      const budget = st.budget_per_show || profile.price_median;
+      const minPrice = (txt = '') => { const n = [...txt.matchAll(/([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{4,})\s*원/g)].map((m) => +m[1].replaceAll(',', '')).filter((v) => v >= 5000); return n.length ? Math.min(...n) : null; };
       const scored = (data || []).map((p) => {
         const reasons = [];
         let s = 0;
-        for (const a of profile.top_actors) if (p.cast_text?.includes(a.name)) { s += 0.6 * a.affinity + 0.1; reasons.push(`${a.name} 출연 (관람 ${a.count}회)`); }
+        for (const a of profile.top_actors) if (p.cast_text?.includes(a.name)) { s += 0.6 * a.affinity + 0.1; reasons.push(a.count ? `${a.name} 출연 (관람 ${a.count}회)` : `좋아하는 배우 ${a.name} 출연`); }
+        for (const w of st.fav_shows) if (w && p.title.includes(w)) { s += 0.25; reasons.push(`좋아하는 작품 「${w}」`); }
+        if (st.fav_styles.includes('창작') && p.is_original) { s += 0.08; reasons.push('좋아하는 창작 뮤지컬'); }
+        if (st.fav_styles.includes('라이선스') && p.is_license) { s += 0.08; reasons.push('좋아하는 라이선스 뮤지컬'); }
+        const mp = minPrice(p.price_text);
+        if (budget && mp) { if (mp <= budget) { s += 0.05; reasons.push(`예산 안 (최저 ${mp.toLocaleString()}원~)`); } else if (mp > budget * 1.3) s -= 0.1; }
+        if (st.pref_days.length && p.schedule_text && st.pref_days.some((d) => p.schedule_text.includes(d))) { s += 0.04; reasons.push(`${st.pref_days.join('·')}요일 공연 있음`); }
         if (profile.top_venues.some((v) => v.name === p.venue)) { s += 0.05; reasons.push(`자주 가는 ${p.venue}`); }
+        if (/어린이|아동|키즈|가족뮤지컬/.test(p.title) && !st.fav_styles.includes('가족')) s -= 0.2;
         if (seen.has(p.title)) { s -= exclude_seen ? 1 : 0.3 * (1 - profile.rewatch_ratio); reasons.push('이미 본 작품'); }
         else reasons.push('아직 안 본 작품');
-        return { ...p, score: +s.toFixed(3), reasons };
+        return { id: p.id, title: p.title, venue: p.venue, start_date: p.start_date, end_date: p.end_date, poster: p.poster, price_text: p.price_text, booking_links: p.booking_links, cast_text: (p.cast_text || '').slice(0, 120), score: +s.toFixed(3), reasons };
       }).filter((p) => !(exclude_seen && seen.has(p.title))).sort((a, b) => b.score - a.score);
-      const personalized = scored.some((p) => p.score > 0);
+      const personalized = scored.some((p) => p.score > 0.1);
       return { profile_confidence: profile.confidence, personalized, items: scored.slice(0, k) };
     },
   },

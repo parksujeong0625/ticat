@@ -1,237 +1,423 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8">
+<html lang="ko">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>TiCAT — 나의 뮤지컬 매니저</title>
-<meta property="og:title" content="TiCAT — 나의 뮤지컬 매니저">
+<title>TiCAT.ai — 나의 뮤지컬 매니저</title>
+<meta name="description" content="내가 본 공연을 기억하고, 내 배우 티켓을 지켜보는 AI 매니저">
+<meta property="og:title" content="TiCAT.ai — 나의 뮤지컬 매니저">
 <meta property="og:description" content="내가 본 공연을 기억하고, 내 배우 티켓을 지켜보는 AI 매니저">
+<meta name="theme-color" content="#EE3030">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M14 8l8 10h20l8-10v14a4 4 0 0 0 0 8v22a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V30a4 4 0 0 0 0-8z' fill='%23EE3030'/%3E%3Ccircle cx='24' cy='36' r='4' fill='white'/%3E%3Ccircle cx='40' cy='36' r='4' fill='white'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-html,body{margin:0;background:#F1F2F5}
-a{color:#EE3030;text-decoration:none}
-.screen{display:none;justify-content:center}
-.screen.on{display:flex}
-.screen>div{box-shadow:0 10px 40px rgba(22,24,31,.12)}
-@media (min-width:430px){body{padding:24px 0} .screen>div{border-radius:28px}}
-@media (max-width:429px){.screen>div{width:100vw!important;height:auto!important;min-height:100dvh}}
-.dots{display:flex;gap:8px;justify-content:center;padding:16px}
-.dots a{width:10px;height:10px;border-radius:5px;background:#D5D7DD}
-.dots a.on{background:#EE3030;width:24px}
-</style></head><body>
-<section id="main" class="screen"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; color: #16181F; font-family: 'Noto Sans KR', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+:root{--red:#EE3030;--red-d:#C81E1E;--pink:#FFEDEE;--ink:#16181F;--sub:#5F6470;--mute:#9A9EA8;--line:#E6E7EB;--bg2:#F7F7F9;--blue:#2D8CFF}
+*{box-sizing:border-box}
+html,body{margin:0;background:#F1F2F5;color:var(--ink);font-family:'Noto Sans KR',-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--red);text-decoration:none}
+.app{max-width:430px;margin:0 auto;height:100dvh;background:#fff;display:flex;flex-direction:column;position:relative}
+@media(min-width:460px){body{padding:20px 0}.app{height:calc(100dvh - 40px);border-radius:28px;box-shadow:0 10px 40px rgba(22,24,31,.12);overflow:hidden}}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}
+.logo{display:flex;align-items:center;gap:6px}
+.logo b{font-family:Fredoka,sans-serif;font-size:24px;font-weight:700;color:var(--red);letter-spacing:.5px}
+.logo b span{color:var(--ink);font-size:18px}
+main{flex:1;overflow-y:auto;padding:0 16px 110px}
+.screen{display:none}.screen.on{display:block}
+h1{font-size:22px;font-weight:900;line-height:1.35;margin:8px 0 4px}
+h2{font-size:16px;font-weight:900;margin:22px 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+h2 small{font-size:12px;font-weight:400;color:var(--sub)}
+.muted{color:var(--sub);font-size:13px}
+.hero{margin-top:6px;border-radius:20px;background:var(--red);color:#fff;padding:18px;position:relative;overflow:hidden;min-height:120px}
+.hero p{margin:0;font-size:12px;color:var(--pink)}
+.hero h1{color:#fff;margin:6px 0 0;max-width:210px}
 
-  <header style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 6px 12px">
-    <svg width="104" height="52" viewBox="0 0 120 60" role="img" aria-label="TiCAT"><g transform="rotate(-6 60 30)"><path d="M14 10H106A6 6 0 0 1 112 16V23A7 7 0 0 0 112 37V44A6 6 0 0 1 106 50H14A6 6 0 0 1 8 44V37A7 7 0 0 0 8 23V16A6 6 0 0 1 14 10Z" fill="#EE3030"/><text x="60" y="38" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="24" fill="#FFFFFF">TiCAT</text></g></svg>
-    <div style="display: flex; align-items: center; gap: 8px">
-      <button aria-label="알림" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #E6E7EB; background: #FFFFFF; display: flex; align-items: center; justify-content: center; position: relative">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16181F" stroke-width="1.8" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
-        <span style="position: absolute; top: 10px; right: 11px; width: 7px; height: 7px; border-radius: 4px; background: #EE3030"></span>
-      </button>
-    </div>
-  </header>
+.card{border-radius:16px;background:var(--bg2);padding:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer;min-height:36px}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:700;padding:12px 18px;min-height:46px;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.block{width:100%}
+.btn:disabled{opacity:.5}
+.reco{display:flex;gap:12px;border-radius:16px;border:1px solid var(--line);padding:10px;margin-bottom:10px;background:#fff}
+.reco img{width:74px;height:100px;object-fit:cover;border-radius:10px;background:var(--bg2);flex-shrink:0}
+.reco .t{font-weight:700;font-size:15px;line-height:1.35}
+.reco .m{font-size:12px;color:var(--sub);margin-top:2px}
+.reco ul{margin:6px 0 0;padding:0;list-style:none;font-size:12px;color:var(--ink)}
+.reco li::before{content:'· ';color:var(--red);font-weight:900}
+.reco .acts{display:flex;gap:6px;margin-top:8px}
+.reco .acts a,.reco .acts button{font-size:12px;padding:6px 12px;min-height:32px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.reco .acts a.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.dot{width:8px;height:8px;border-radius:4px;background:var(--red);flex-shrink:0}
+.list{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.action{border:0;text-align:left;border-radius:14px;background:var(--bg2);padding:12px 14px;min-height:60px;cursor:pointer}
+.action b{display:block;font-size:14px}.action span{font-size:11px;color:var(--sub)}
+nav.tabs{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+nav.tabs button{border:0;background:none;font-size:11px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;min-width:60px;min-height:44px;cursor:pointer}
+nav.tabs button.on{color:var(--red);font-weight:700}
+label.f{display:block;font-size:13px;font-weight:700;margin:16px 0 8px}
+input.i,select.i,textarea.i{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;min-height:46px}
+.taginput{display:flex;flex-wrap:wrap;gap:6px;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff}
+.taginput input{border:0;outline:none;flex:1;min-width:120px;padding:6px;min-height:32px}
+.tag{background:var(--pink);color:var(--red-d);border-radius:999px;padding:5px 10px;font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.tag button{border:0;background:none;color:var(--red-d);cursor:pointer;padding:0;font-size:14px}
+/* chat */
+.msgs{display:flex;flex-direction:column;gap:10px;padding-top:6px}
+.msg{max-width:86%;padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.msg.me{align-self:flex-end;background:var(--pink);border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;background:var(--bg2);border-bottom-left-radius:4px}
+.msg.bot.wait{color:var(--sub)}
+.composer{position:absolute;left:0;right:0;bottom:62px;padding:8px 12px;background:#fff;border-top:1px solid #F1F2F5;display:none}
+.composer.on{display:flex;gap:8px}
+.composer input{flex:1;border:0;background:var(--bg2);border-radius:24px;padding:0 16px;min-height:46px;outline:none}
+.composer button{width:46px;height:46px;border-radius:23px;border:0;background:var(--red);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.login{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:32px;text-align:center;gap:14px}
+.kakao{background:#FEE500;color:#191600;border:0;border-radius:12px;min-height:52px;width:100%;max-width:320px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.empty{padding:16px;text-align:center;color:var(--sub);font-size:13px}
+.src{font-size:10px;color:var(--mute);text-align:center;margin-top:24px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="app" id="app">
 
-  <div style="margin: 4px 16px 0; height: 132px; border-radius: 20px; overflow: hidden; position: relative; background: #EE3030">
-    <svg width="170" height="132" viewBox="0 0 170 132" aria-hidden="true" style="position: absolute; right: 0; top: 0"><g transform="translate(40 18) rotate(14 60 30)"><path d="M14 10H106A6 6 0 0 1 112 16V23A7 7 0 0 0 112 37V44A6 6 0 0 1 106 50H14A6 6 0 0 1 8 44V37A7 7 0 0 0 8 23V16A6 6 0 0 1 14 10Z" fill="#FFEDEE"/><path d="M34 14V46" stroke="#F6A3A3" stroke-width="2" stroke-dasharray="3 3"/></g><g transform="translate(22 56) rotate(-8 60 30)"><path d="M14 10H106A6 6 0 0 1 112 16V23A7 7 0 0 0 112 37V44A6 6 0 0 1 106 50H14A6 6 0 0 1 8 44V37A7 7 0 0 0 8 23V16A6 6 0 0 1 14 10Z" fill="#FFFFFF"/><path d="M30 14V46" stroke="#F6A3A3" stroke-width="2" stroke-dasharray="3 3"/><text x="70" y="38" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="22" fill="#EE3030">TiCAT</text></g><circle cx="28" cy="34" r="3" fill="#FFFFFF" opacity="0.7"/><circle cx="150" cy="112" r="4" fill="#FFFFFF" opacity="0.5"/></svg>
-    <div style="position: relative; padding: 18px 18px; display: flex; flex-direction: column; gap: 6px; max-width: 190px">
-      <span style="font-size: 12px; font-weight: 500; color: #FFEDEE">티켓 14장을 읽었어요</span>
-      <h1 style="margin: 0; font-size: 21px; font-weight: 900; line-height: 1.3; color: #FFFFFF">오늘 챙길 공연이 2개 있어요</h1>
-    </div>
-  </div>
+  <!-- 로그인 -->
+  <section id="login" class="login" style="display:none">
+    <div id="logoBig"></div>
+    <p class="muted" style="margin:0">내가 본 공연을 기억하고<br>내 배우 티켓을 지켜보는 AI 매니저</p>
+    <button class="kakao" id="kakaoBtn"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#191600" d="M12 3C6.5 3 2 6.5 2 10.8c0 2.8 1.9 5.3 4.7 6.6l-1 3.7c-.1.4.3.7.6.5l4.4-2.9c.4 0 .9.1 1.3.1 5.5 0 10-3.5 10-7.9S17.5 3 12 3z"/></svg>카카오로 시작하기</button>
+    <p class="muted" style="font-size:11px">로그인하면 관람 기록과 취향이 내 계정에만 저장돼요.</p>
+  </section>
 
-  <div style="margin: 12px 16px 0; display: flex; border-radius: 16px; background: #FFEDEE; overflow: hidden">
-    <div style="width: 74px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-right: 2px dashed #F6A3A3; padding: 12px 0">
-      <span style="font-size: 11px; color: #5F6470">오픈까지</span>
-      <span style="font-family: Fredoka, sans-serif; font-size: 26px; font-weight: 700; color: #EE3030">D-1</span>
-    </div>
-    <div style="flex: 1; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
-      <span style="font-size: 11px; font-weight: 700; color: #EE3030">캐스팅 레이더</span>
-      <span style="font-size: 15px; font-weight: 700; line-height: 1.4">김준수 출연 [작품명] 1차 오픈</span>
-      <span style="font-size: 12px; color: #5F6470">내일 14:00 · 30분 전에 다시 알려드려요</span>
-    </div>
-  </div>
+  <div id="main" style="display:none;flex-direction:column;flex:1;min-height:0">
+    <header class="top">
+      <div class="logo" id="logoSmall"></div>
+      <button class="chip" id="refreshBtn" aria-label="새로고침">새로고침</button>
+    </header>
 
-  <h2 style="margin: 16px 16px 8px; font-size: 16px; font-weight: 900">무엇을 도와드릴까요</h2>
-  <div style="padding: 0 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
-    <a href="#reco" style="min-height: 54px; padding: 10px 14px; border-radius: 14px; background: #F7F7F9; display: flex; flex-direction: column; justify-content: space-between; color: #16181F"><span style="font-size: 14px; font-weight: 700">이번 주말 뭐 볼까?</span><span style="font-size: 11px; color: #5F6470">토·일 회차 3개</span></a>
-    <a href="#reco" style="min-height: 54px; padding: 10px 14px; border-radius: 14px; background: #F7F7F9; display: flex; flex-direction: column; justify-content: space-between; color: #16181F"><span style="font-size: 14px; font-weight: 700">내 취향 공연 추천</span><span style="font-size: 11px; color: #5F6470">아직 안 본 작품</span></a>
-    <a href="#reco" style="min-height: 54px; padding: 10px 14px; border-radius: 14px; background: #F7F7F9; display: flex; flex-direction: column; justify-content: space-between; color: #16181F"><span style="font-size: 14px; font-weight: 700">좋아하는 배우 티켓</span><span style="font-size: 11px; color: #5F6470">관람 5회 배우 기준</span></a>
-    <a href="#alert" style="min-height: 54px; padding: 10px 14px; border-radius: 14px; background: #F7F7F9; display: flex; flex-direction: column; justify-content: space-between; color: #16181F"><span style="font-size: 14px; font-weight: 700">취소표 감시</span><span style="font-size: 11px; color: #5F6470">좌석 조건 자동 입력</span></a>
-    <a href="#reco" style="min-height: 54px; padding: 10px 14px; border-radius: 14px; background: #F7F7F9; display: flex; flex-direction: column; justify-content: space-between; color: #16181F"><span style="font-size: 14px; font-weight: 700">이번 달 예산 짜기</span><span style="font-size: 11px; color: #5F6470">예산 안에서 2~3회</span></a>
-    <a href="#main" style="min-height: 54px; padding: 10px 14px; border-radius: 14px; background: #F7F7F9; display: flex; flex-direction: column; justify-content: space-between; color: #16181F"><span style="font-size: 14px; font-weight: 700">나의 관람 리포트</span><span style="font-size: 11px; color: #5F6470">배우·지출·극장</span></a>
-  </div>
+    <main id="scroll">
+      <!-- 홈 -->
+      <section class="screen on" id="s-home">
+        <div class="hero">
+          <p id="heroSub">불러오는 중…</p>
+          <h1 id="heroTitle">안녕하세요</h1>
+          <div id="heroArt"></div>
+        </div>
 
-  <div style="margin: 16px 16px 8px; display: flex; justify-content: space-between; align-items: baseline">
-    <h2 style="margin: 0; font-size: 16px; font-weight: 900">감시 중</h2>
-    <span style="font-size: 12px; color: #5F6470">2건</span>
-  </div>
-  <div style="margin: 0 16px; border-radius: 14px; border: 1px solid #E6E7EB; display: flex; flex-direction: column">
-    <div style="display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-bottom: 1px solid #E6E7EB">
-      <span style="width: 8px; height: 8px; border-radius: 4px; background: #EE3030"></span>
-      <div style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 13px; font-weight: 500">12/19(토) 19:00 · VIP · 15만원 이하</span><span style="font-size: 11px; color: #5F6470">취소표 · 마지막 확인 3분 전</span></div>
-    </div>
-    <div style="display: flex; align-items: center; gap: 10px; padding: 11px 14px">
-      <span style="width: 8px; height: 8px; border-radius: 4px; background: #2D8CFF"></span>
-      <div style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 13px; font-weight: 500">[배우명] 신규 캐스팅 · 오픈</span><span style="font-size: 11px; color: #5F6470">캐스팅 레이더 · 공지 확인 1시간 전</span></div>
-    </div>
-  </div>
+        <div id="tasteNudge" class="card" style="margin-top:12px;display:none">
+          <b style="font-size:14px">내 취향을 알려주면 추천이 정확해져요</b>
+          <p class="muted" style="margin:4px 0 10px">좋아하는 배우·작품·요일·예산을 30초면 적을 수 있어요.</p>
+          <button class="btn" data-go="info">내 취향 적기</button>
+        </div>
 
-  <div style="margin-top: auto; padding: 10px 16px 8px; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #F1F2F5">
-    <label style="display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 6px 0 16px; border-radius: 24px; background: #F7F7F9">
-      <span style="position: absolute; width: 1px; height: 1px; overflow: hidden">티캣에게 말하기</span>
-      <input placeholder="티캣, 토요일 저녁 15만원 이하로 찾아줘" style="flex: 1; background: transparent; border: 0; color: #16181F; font-size: 13px; font-family: inherit; outline: none">
-      <button aria-label="보내기" style="width: 36px; height: 36px; border-radius: 18px; border: 0; background: #EE3030; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-    </label>
-    <nav style="display: flex; justify-content: space-around; font-size: 11px; color: #9A9EA8">
-      <span>홈</span><span>내 티켓</span><span style="color: #EE3030; font-weight: 700">TiCAT</span><span>커뮤니티</span><span>MY</span>
+        <h2>지금 볼 만한 공연 <small id="recoNote"></small></h2>
+        <div id="recoList"><div class="empty">추천을 만드는 중… (서버가 잠들어 있으면 30초쯤 걸려요)</div></div>
+
+        <h2>티캣에게 부탁하기</h2>
+        <div class="grid2">
+          <button class="action" data-ask="이번 주말에 내가 좋아할 만한 공연 찾아줘"><b>이번 주말 뭐 볼까?</b><span>내 취향 기준 추천</span></button>
+          <button class="action" data-ask="내가 아직 안 본 작품 중에서 3개만 추천해줘"><b>안 본 작품 추천</b><span>3개만 골라줘</span></button>
+          <button class="action" data-ask="내가 좋아하는 배우가 나오는 공연 찾아줘"><b>내 배우 공연 찾기</b><span>출연 중·예정</span></button>
+          <button class="action" data-ask="내가 좋아하는 배우들 새 공연 나오면 알려주게 감시 걸어줘"><b>배우 감시 걸기</b><span>새 공연·캐스팅 알림</span></button>
+          <button class="action" data-ask="올해 내가 뮤지컬에 얼마 썼어?"><b>올해 얼마 썼지?</b><span>관람 지출 계산</span></button>
+          <button class="action" data-ask="내가 가장 많이 본 배우가 누구야?"><b>최다 관람 배우</b><span>관람 기록 통계</span></button>
+        </div>
+
+        <h2>감시 중 <small id="watchCount"></small></h2>
+        <div class="list" id="watchList"><div class="empty">아직 감시 중인 게 없어요</div></div>
+
+        <h2>알림</h2>
+        <div class="list" id="noteList"><div class="empty">새 알림이 없어요</div></div>
+        <p class="src">공연 정보 출처: (재)예술경영지원센터 공연예술통합전산망(www.kopis.or.kr)</p>
+      </section>
+
+      <!-- 대화 -->
+      <section class="screen" id="s-chat">
+        <h1 style="font-size:18px">티캣에게 말하기</h1>
+        <p class="muted" style="margin:0 0 8px">예: "김준수 나오는 공연 중 토요일 저녁 15만원 이하로 찾아줘"</p>
+        <div class="msgs" id="msgs"></div>
+      </section>
+
+      <!-- 내 티켓 -->
+      <section class="screen" id="s-tickets">
+        <h1 style="font-size:18px">내 관람 기록</h1>
+        <p class="muted" style="margin:0">본 공연을 등록할수록 티캣이 취향을 더 잘 알아요.</p>
+        <form id="ticketForm" class="card" style="margin-top:14px">
+          <label class="f" for="t_title" style="margin-top:0">작품명 *</label>
+          <input class="i" id="t_title" list="titleList" required placeholder="예: 레미제라블">
+          <datalist id="titleList"></datalist>
+          <div class="grid2">
+            <div><label class="f" for="t_date">관람일</label><input class="i" id="t_date" type="date"></div>
+            <div><label class="f" for="t_time">시간</label><input class="i" id="t_time" type="time" value="19:30"></div>
+          </div>
+          <label class="f" for="t_venue">극장</label>
+          <input class="i" id="t_venue" placeholder="예: 블루스퀘어 신한카드홀">
+          <label class="f" for="t_cast">그날 출연 배우 (쉼표로 구분)</label>
+          <input class="i" id="t_cast" placeholder="예: 김준수, 홍광호">
+          <div class="grid2">
+            <div><label class="f" for="t_grade">좌석 등급</label>
+              <select class="i" id="t_grade"><option value="">선택</option><option>VIP</option><option>R</option><option>S</option><option>A</option><option>기타</option></select></div>
+            <div><label class="f" for="t_price">가격(원)</label><input class="i" id="t_price" type="number" inputmode="numeric" placeholder="150000"></div>
+          </div>
+          <label class="f" for="t_seat">좌석</label>
+          <input class="i" id="t_seat" placeholder="예: 1층 B열 7번">
+          <button class="btn block" style="margin-top:16px" type="submit">관람 기록 저장</button>
+        </form>
+        <h2>등록한 티켓 <small id="ticketCount"></small></h2>
+        <div class="list" id="ticketList"><div class="empty">아직 등록한 티켓이 없어요</div></div>
+      </section>
+
+      <!-- 내 정보 / 취향 -->
+      <section class="screen" id="s-info">
+        <h1 style="font-size:18px">내 정보 · 내 취향</h1>
+        <p class="muted" style="margin:0">여기 적은 취향은 추천과 대화에 바로 반영돼요. 관람 기록이 쌓이면 둘을 합쳐서 판단해요.</p>
+        <form id="prefForm">
+          <label class="f" for="p_nick">닉네임</label>
+          <input class="i" id="p_nick" maxlength="20" placeholder="티캣이 부를 이름">
+
+          <label class="f" for="p_actor_in">좋아하는 배우</label>
+          <div class="taginput" id="actorBox"><input id="p_actor_in" placeholder="이름 입력 후 Enter"></div>
+
+          <label class="f" for="p_show_in">좋아하는 작품</label>
+          <div class="taginput" id="showBox"><input id="p_show_in" placeholder="작품명 입력 후 Enter"></div>
+
+          <label class="f">좋아하는 스타일</label>
+          <div class="chips" id="styleChips"></div>
+
+          <label class="f">주로 보는 요일</label>
+          <div class="chips" id="dayChips"></div>
+
+          <label class="f">주로 보는 시간</label>
+          <div class="chips" id="timeChips"></div>
+
+          <label class="f" for="p_budget">1회 관람 예산</label>
+          <select class="i" id="p_budget">
+            <option value="">상관없음</option><option value="50000">5만원 이하</option><option value="80000">8만원 이하</option>
+            <option value="110000">11만원 이하</option><option value="150000">15만원 이하</option><option value="190000">19만원 이하</option><option value="250000">그 이상도 OK</option>
+          </select>
+
+          <label class="f">선호 좌석</label>
+          <div class="chips" id="seatChips"></div>
+
+          <label class="f" for="p_region">주로 보는 지역</label>
+          <select class="i" id="p_region"><option value="">상관없음</option><option>서울</option><option>경기·인천</option><option>부산</option><option>대구</option><option>광주</option><option>대전</option><option>기타</option></select>
+
+          <button class="btn block" style="margin-top:20px" type="submit">취향 저장</button>
+        </form>
+        <button class="btn ghost block" style="margin-top:10px" id="logoutBtn">로그아웃</button>
+      </section>
+    </main>
+
+    <form class="composer" id="composer">
+      <label class="sr" for="chatIn">티캣에게 말하기</label>
+      <input id="chatIn" autocomplete="off" placeholder="티캣, 이번 주 토요일 뭐 볼까?">
+      <button aria-label="보내기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </form>
+
+    <nav class="tabs" aria-label="메뉴">
+      <button data-go="home" class="on">🏠<span>홈</span></button>
+      <button data-go="tickets">🎫<span>내 티켓</span></button>
+      <button data-go="chat">🐱<span>TiCAT</span></button>
+      <button data-go="info">👤<span>내 정보</span></button>
     </nav>
   </div>
-</div></section>
-<section id="reco" class="screen"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; color: #16181F; font-family: 'Noto Sans KR', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <div class="toast" id="toast" role="status"></div>
+</div>
 
-  <header style="display: flex; align-items: center; gap: 8px; padding: 18px 16px 10px">
-    <a href="#main" aria-label="뒤로" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16181F" stroke-width="1.8" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
-    <span style="font-size: 15px; font-weight: 700">TiCAT</span>
-  </header>
-
-  <div style="padding: 0 20px 12px; display: flex; flex-direction: column; gap: 10px">
-    <div style="align-self: flex-end; max-width: 260px; padding: 10px 14px; border-radius: 16px 16px 4px 16px; background: #FFEDEE; font-size: 14px">이번 주말 뭐 볼까?</div>
-    <div style="display: flex; gap: 10px; align-items: flex-start">
-      <svg width="44" height="24" viewBox="8 6 104 48" aria-hidden="true" style="flex-shrink: 0"><g transform="rotate(-6 60 30)"><path d="M14 10H106A6 6 0 0 1 112 16V23A7 7 0 0 0 112 37V44A6 6 0 0 1 106 50H14A6 6 0 0 1 8 44V37A7 7 0 0 0 8 23V16A6 6 0 0 1 14 10Z" fill="#EE3030"/><text x="60" y="38" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="24" fill="#FFFFFF">TiCAT</text></g></svg>
-      <p style="margin: 0; font-size: 14px; line-height: 1.6">토요일 저녁, 평소 앉으시던 1층 중앙 기준으로 골랐어요. 아직 안 본 조합을 앞에 뒀어요.</p>
-    </div>
-    <div style="display: flex; gap: 6px; padding-left: 44px">
-      <span style="padding: 6px 12px; border-radius: 16px; background: #16181F; border: 1px solid #16181F; color: #FFFFFF; font-size: 12px">12/12 토</span>
-      <span style="padding: 6px 12px; border-radius: 16px; border: 1px solid #E6E7EB; color: #5F6470; font-size: 12px">12/13 일</span>
-      <span style="padding: 6px 12px; border-radius: 16px; border: 1px solid #E6E7EB; color: #5F6470; font-size: 12px">예산 설정</span>
-    </div>
-  </div>
-
-  <div style="flex: 1; padding: 4px 16px; display: flex; flex-direction: column; gap: 12px">
-
-    <div style="display: flex; border-radius: 14px; border: 1px solid #EE3030; background: #F7F7F9; overflow: hidden">
-      <div style="width: 84px; background: #F1F2F5; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #9A9EA8; border-right: 1.5px dashed #F6A3A3">[포스터]</div>
-      <div style="flex: 1; padding: 12px 14px; display: flex; flex-direction: column; gap: 5px">
-        <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 11px; color: #EE3030; letter-spacing: 1px">적합도 매우 높음</span><span style="font-size: 11px; color: #EE3030">VIP 잔여 적음</span></div>
-        <span style="font-size: 16px; font-weight: 700">[작품명 A]</span>
-        <span style="font-size: 12px; color: #16181F">토 19:00 · 김준수 / [배우명]</span>
-        <span style="font-size: 12px; color: #5F6470; line-height: 1.5">이 배우 6번째 관람, 이 조합은 처음이에요</span>
-        <div style="display: flex; gap: 6px; margin-top: 4px">
-          <a href="#alert" style="flex: 1; height: 36px; border-radius: 18px; background: #EE3030; color: #FFFFFF; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">예매하러 가기</a>
-          <a href="#alert" style="flex: 1; height: 36px; border-radius: 10px; border: 1px solid #E6E7EB; color: #16181F; font-size: 13px; display: flex; align-items: center; justify-content: center">취소표 감시</a>
-        </div>
-      </div>
-    </div>
-
-    <div style="display: flex; border-radius: 14px; border: 1px solid #E6E7EB; background: #F7F7F9; overflow: hidden">
-      <div style="width: 84px; background: #F1F2F5; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #9A9EA8; border-right: 1.5px dashed #F6A3A3">[포스터]</div>
-      <div style="flex: 1; padding: 12px 14px; display: flex; flex-direction: column; gap: 5px">
-        <span style="font-size: 11px; color: #EE3030; letter-spacing: 1px">적합도 높음</span>
-        <span style="font-size: 16px; font-weight: 700">[작품명 B]</span>
-        <span style="font-size: 12px; color: #16181F">토 18:30 · [배우명] / [배우명]</span>
-        <span style="font-size: 12px; color: #5F6470; line-height: 1.5">세 번 보신 [작품명]과 같은 창작진</span>
-      </div>
-    </div>
-
-    <div style="display: flex; border-radius: 14px; border: 1px solid #E6E7EB; background: #F7F7F9; overflow: hidden">
-      <div style="width: 84px; background: #F1F2F5; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #9A9EA8; border-right: 1.5px dashed #F6A3A3">[포스터]</div>
-      <div style="flex: 1; padding: 12px 14px; display: flex; flex-direction: column; gap: 5px">
-        <span style="font-size: 11px; color: #EE3030; letter-spacing: 1px">새로운 발견</span>
-        <span style="font-size: 16px; font-weight: 700">[작품명 C]</span>
-        <span style="font-size: 12px; color: #16181F">토 19:30 · 중극장 · R석 [가격]</span>
-        <span style="font-size: 12px; color: #5F6470; line-height: 1.5">신작, 선호 가격대 안</span>
-      </div>
-    </div>
-  </div>
-
-  <div style="padding: 10px 16px 16px">
-    <label style="display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 6px 0 16px; border-radius: 24px; background: #F7F7F9; border: 1px solid #E6E7EB">
-      <span style="position: absolute; width: 1px; height: 1px; overflow: hidden">티캣에게 말하기</span>
-      <input placeholder="좀 더 가벼운 작품으로" style="flex: 1; background: transparent; border: 0; color: #16181F; font-size: 13px; font-family: inherit; outline: none">
-      <button aria-label="보내기" style="width: 36px; height: 36px; border-radius: 18px; border: 0; background: #EE3030; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-    </label>
-  </div>
-</div></section>
-<section id="alert" class="screen"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; color: #16181F; font-family: 'Noto Sans KR', sans-serif; display: flex; flex-direction: column; overflow: hidden; padding: 20px 16px 20px">
-
-  <p style="margin: 0 0 8px 4px; font-size: 11px; letter-spacing: 1px; color: #5F6470">푸시 알림</p>
-  <div style="display: flex; gap: 12px; padding: 14px; border-radius: 18px; background: #F7F7F9; border: 1px solid #E6E7EB">
-    <svg width="44" height="24" viewBox="8 6 104 48" aria-hidden="true" style="flex-shrink: 0"><g transform="rotate(-6 60 30)"><path d="M14 10H106A6 6 0 0 1 112 16V23A7 7 0 0 0 112 37V44A6 6 0 0 1 106 50H14A6 6 0 0 1 8 44V37A7 7 0 0 0 8 23V16A6 6 0 0 1 14 10Z" fill="#EE3030"/><text x="60" y="38" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="24" fill="#FFFFFF">TiCAT</text></g></svg>
-    <div style="flex: 1; display: flex; flex-direction: column; gap: 3px">
-      <div style="display: flex; justify-content: space-between"><span style="font-size: 12px; font-weight: 700">TiCAT</span><span style="font-size: 11px; color: #5F6470">지금</span></div>
-      <span style="font-size: 13px; line-height: 1.5">12/19(토) 19:00 김준수 회차, VIP 1층 1석 146,000원 나왔어요</span>
-    </div>
-  </div>
-
-  <div style="height: 1px; background: #E6E7EB; margin: 22px 0"></div>
-
-  <h1 style="margin: 0 0 4px; font-weight: 900; font-size: 22px">조건에 맞는 자리가<br>나왔어요</h1>
-  <p style="margin: 0 0 16px; font-size: 12px; color: #5F6470">예매처 기준 2분 전 확인 · 먼저 예매되면 사라질 수 있어요</p>
-
-  <div style="border-radius: 16px; border: 1px solid #EE3030; background: #F7F7F9; overflow: hidden">
-    <div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
-      <span style="font-size: 11px; color: #EE3030; letter-spacing: 1px">[작품명 A] · [극장명]</span>
-      <span style="font-size: 20px; font-weight: 700">12월 19일 토요일 19:00</span>
-      <span style="font-size: 13px; color: #16181F">김준수 / [배우명] / [배우명]</span>
-    </div>
-    <div style="height: 0; border-top: 1.5px dashed #F6A3A3; margin: 0 12px"></div>
-    <div style="padding: 14px 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
-      <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; color: #5F6470">등급</span><span style="font-size: 15px; font-weight: 700">VIP</span></div>
-      <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; color: #5F6470">좌석</span><span style="font-size: 15px; font-weight: 700">1층 B열</span></div>
-      <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; color: #5F6470">가격</span><span style="font-size: 15px; font-weight: 700; color: #EE3030">146,000원</span></div>
-    </div>
-  </div>
-
-  <div style="margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: #F7F7F9; border: 1px solid #E6E7EB; display: flex; flex-direction: column; gap: 4px">
-    <span style="font-size: 12px; color: #5F6470">내 감시 조건</span>
-    <span style="font-size: 13px">토 19:00 · 김준수 · VIP · 15만원 이하 · 1매</span>
-    <span style="font-size: 12px; color: #EE3030">평소 앉으시던 1층 중앙 구역이에요</span>
-  </div>
-
-  <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
-    <a href="#approve" style="height: 54px; border-radius: 28px; background: #EE3030; color: #FFFFFF; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px">예매처에서 바로 잡기<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
-    <div style="display: flex; gap: 10px">
-      <button style="flex: 1; height: 46px; border-radius: 12px; border: 1px solid #E6E7EB; background: transparent; color: #16181F; font-size: 14px; font-family: inherit">계속 감시</button>
-      <button style="flex: 1; height: 46px; border-radius: 12px; border: 1px solid #E6E7EB; background: transparent; color: #5F6470; font-size: 14px; font-family: inherit">이제 그만</button>
-    </div>
-    <p style="margin: 2px 0 0; text-align: center; font-size: 11px; color: #9A9EA8">결제는 예매처에서 직접 진행돼요</p>
-  </div>
-</div></section>
-<section id="approve" class="screen"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #7E828C; color: #16181F; font-family: 'Noto Sans KR', sans-serif; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden">
-
-  <div style="padding: 24px 20px; opacity: 0.35; display: flex; flex-direction: column; gap: 10px">
-    <div style="height: 22px; width: 160px; border-radius: 6px; background: #F1F2F5"></div>
-    <div style="height: 96px; border-radius: 14px; background: #F1F2F5"></div>
-  </div>
-
-  <section aria-label="예매 승인" style="border-radius: 24px 24px 0 0; background: #FFFFFF; border-top: 1px solid #EE3030; padding: 12px 20px 24px; display: flex; flex-direction: column; gap: 14px">
-    <div style="align-self: center; width: 40px; height: 4px; border-radius: 2px; background: #E6E7EB"></div>
-
-    <div style="display: flex; justify-content: space-between; align-items: center">
-      <span style="font-size: 11px; letter-spacing: 1px; color: #EE3030">PHASE 4 · 제휴 좌석</span>
-      <span style="padding: 4px 10px; border-radius: 12px; background: #FFEDEE; color: #C81E1E; font-size: 12px; font-weight: 500">좌석 홀드 04:32</span>
-    </div>
-
-    <h1 style="margin: 0; font-weight: 900; font-size: 22px">이대로 예매할까요?</h1>
-
-    <div style="border-radius: 14px; border: 1px solid #E6E7EB; background: #F7F7F9; display: flex; flex-direction: column">
-      <div style="display: flex; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid #E6E7EB"><span style="font-size: 13px; color: #5F6470">공연</span><span style="font-size: 13px; font-weight: 500">[작품명 A] · 12/19(토) 19:00</span></div>
-      <div style="display: flex; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid #E6E7EB"><span style="font-size: 13px; color: #5F6470">캐스트</span><span style="font-size: 13px; font-weight: 500">김준수 / [배우명]</span></div>
-      <div style="display: flex; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid #E6E7EB"><span style="font-size: 13px; color: #5F6470">좌석</span><span style="font-size: 13px; font-weight: 500">VIP · 1층 B열 7번 · 1매</span></div>
-      <div style="display: flex; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid #E6E7EB"><span style="font-size: 13px; color: #5F6470">결제수단</span><span style="font-size: 13px; font-weight: 500">카드 ···· [끝 4자리]</span></div>
-      <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 14px"><span style="font-size: 13px; color: #5F6470">총 결제금액</span><span style="font-size: 22px; font-weight: 700; color: #EE3030">146,000원</span></div>
-    </div>
-
-    <div style="padding: 10px 12px; border-radius: 10px; border: 1px solid #F6A3A3; font-size: 12px; line-height: 1.6; color: #16181F">캐스팅은 제작사 사정으로 바뀔 수 있어요. 취소 수수료: [예매처 규정 요약]</div>
-
-    <button style="height: 56px; border-radius: 28px; border: 0; background: #EE3030; color: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 700; display: flex; align-items: center; padding: 4px; gap: 12px">
-      <span style="width: 48px; height: 48px; border-radius: 24px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EE3030" stroke-width="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
-      <span style="flex: 1; text-align: center; padding-right: 52px">밀어서 승인 · Face ID</span>
-    </button>
-    <a href="#alert" style="align-self: center; padding: 10px 16px; font-size: 14px; color: #5F6470">안 할래요</a>
-  </section>
-</div></section>
-<nav class="dots" aria-label="화면 이동"><a href="#main" aria-label="홈"></a><a href="#reco" aria-label="추천"></a><a href="#alert" aria-label="알림"></a><a href="#approve" aria-label="승인"></a></nav>
 <script>
-function go(){var h=(location.hash||'#main').slice(1);document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('on',s.id===h)});document.querySelectorAll('.dots a').forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+h)});window.scrollTo(0,0)}
-addEventListener('hashchange',go);go();
+const SUPABASE_URL = 'https://lnuspkrozlfnvgcwyncs.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_-UBbJYk0LeTzh3n6r8RhqA_nawEK1XV'; // 공개용 키 (RLS로 보호)
+const API = 'https://ticat-server.onrender.com';
+const REDIRECT = 'https://parksujeong0625.github.io/ticat/';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const toast = (t) => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 2200); };
+
+// TiCAT.ai 고양이 로고: 귀가 달린 빨간 티켓
+function catLogo(size = 40, inv = false) {
+  const body = inv ? '#FFFFFF' : '#EE3030', line = inv ? '#F6A3A3' : '#FFEDEE', eye = inv ? '#EE3030' : '#FFFFFF';
+  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" role="img" aria-label="TiCAT 고양이 로고">
+    <path d="M12 6l9 12h22l9-12v16a5 5 0 0 0 0 10v20a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5V32a5 5 0 0 0 0-10z" fill="${body}"/>
+    <path d="M12 41h40" stroke="${line}" stroke-width="2" stroke-dasharray="3 3"/>
+    <ellipse cx="24" cy="29" rx="3.6" ry="4.4" fill="${eye}"/><ellipse cx="40" cy="29" rx="3.6" ry="4.4" fill="${eye}"/>
+    <circle cx="25" cy="30" r="1.8" fill="#16181F"/><circle cx="41" cy="30" r="1.8" fill="#16181F"/>
+    <path d="M30 35.5h4l-2 2.2z" fill="${line}"/>
+    <path d="M18 35l-6-1M18 37.5l-6 1M46 35l6-1M46 37.5l6 1" stroke="${line}" stroke-width="1.4" stroke-linecap="round"/>
+  </svg>`;
+}
+const wordmark = (s = 24) => `<b style="font-size:${s}px">TiCAT<span style="font-size:${Math.round(s * .72)}px">.ai</span></b>`;
+$('#logoSmall').innerHTML = catLogo(36) + wordmark(24);
+$('#logoBig').innerHTML = `<div class="logo" style="flex-direction:column;gap:10px">${catLogo(96)}${wordmark(36)}</div>`;
+$('#heroArt').innerHTML = `<div style="position:absolute;right:6px;bottom:-6px;transform:rotate(-8deg)" aria-hidden="true">${catLogo(104, true)}</div>`;
+
+let session = null, chat = [], prefs = {};
+async function api(path, opts = {}) {
+  const r = await fetch(API + path, { ...opts, headers: { 'content-type': 'application/json', authorization: 'Bearer ' + session.access_token, ...(opts.headers || {}) } });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
+  return r.json();
+}
+
+// 화면 전환
+function go(name) {
+  document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === 's-' + name));
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.go === name));
+  $('#composer').classList.toggle('on', name === 'chat');
+  $('#scroll').scrollTop = 0;
+  if (name === 'tickets') loadTickets();
+  if (name === 'info') fillPrefForm();
+  if (name === 'chat' && !chat.length) addMsg('bot', '안녕하세요, 티캣이에요. 보고 싶은 공연, 좋아하는 배우, 예산을 말해 주시면 찾아서 정리해 드릴게요.');
+}
+document.addEventListener('click', (e) => {
+  const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.dataset.go); }
+  const a = e.target.closest('[data-ask]'); if (a) { go('chat'); send(a.dataset.ask); }
+});
+
+// 로그인
+$('#kakaoBtn').onclick = () => sb.auth.signInWithOAuth({ provider: 'kakao', options: { redirectTo: REDIRECT } });
+$('#logoutBtn').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+sb.auth.onAuthStateChange((_e, s) => { session = s; render(); });
+(async () => { const { data } = await sb.auth.getSession(); session = data.session; render(); })();
+
+let started = false;
+function render() {
+  $('#login').style.display = session ? 'none' : 'flex';
+  $('#main').style.display = session ? 'flex' : 'none';
+  if (session && !started) { started = true; loadPrefs().then(loadHome); }
+}
+
+// 홈
+async function loadHome() {
+  const name = prefs.nickname || session.user.user_metadata?.name || session.user.user_metadata?.full_name || '';
+  $('#heroTitle').textContent = name ? `${name}님, 오늘 볼 공연 찾아드릴게요` : '오늘 볼 공연 찾아드릴게요';
+  try {
+    const h = await api('/api/home');
+    const p = h.profile;
+    $('#heroSub').textContent = p.ticket_count ? `관람 기록 ${p.ticket_count}장 · ${p.fan_type}` : '관람 기록을 등록하면 더 정확해져요';
+    const stated = (p.stated?.fav_actors || []).length + (p.stated?.fav_shows || []).length + (p.stated?.fav_styles || []).length;
+    $('#tasteNudge').style.display = !stated && p.ticket_count < 3 ? 'block' : 'none';
+    $('#watchCount').textContent = h.watches.length ? `${h.watches.length}건` : '';
+    $('#watchList').innerHTML = h.watches.length ? h.watches.map((w) => `<div class="row"><span class="dot"></span><div><div style="font-size:14px;font-weight:500">${esc(w.type === 'actor' ? `${w.target.actor} 새 공연·캐스팅` : w.target.title || '공연')}</div><div class="muted" style="font-size:11px">${w.last_checked_at ? '마지막 확인 ' + ago(w.last_checked_at) : '확인 대기'}</div></div></div>`).join('') : '<div class="empty">아직 감시 중인 게 없어요. 위 "배우 감시 걸기"를 눌러 보세요.</div>';
+    $('#noteList').innerHTML = h.notifications.length ? h.notifications.map((n) => `<div class="row"><span class="dot" style="background:var(--blue)"></span><div><div style="font-size:14px;font-weight:500">${esc(n.title)}</div><div class="muted" style="font-size:11px">${esc(n.body || '')} · ${ago(n.created_at)}</div></div></div>`).join('') : '<div class="empty">새 알림이 없어요</div>';
+  } catch (e) { $('#heroSub').textContent = '서버 연결 중… 잠시 후 새로고침해 주세요'; }
+  loadReco();
+}
+async function loadReco() {
+  try {
+    const r = await api('/api/recommend?days=45&k=5');
+    $('#recoNote').textContent = r.personalized ? '내 취향 기준' : '취향 정보가 적어 일반 추천이에요';
+    $('#recoList').innerHTML = r.items.length ? r.items.map(recoCard).join('') : '<div class="empty">조건에 맞는 공연을 아직 못 찾았어요</div>';
+  } catch (e) { $('#recoList').innerHTML = '<div class="empty">추천을 불러오지 못했어요. 새로고침해 주세요.</div>'; }
+}
+function recoCard(p) {
+  const link = (p.booking_links || [])[0];
+  const reasons = (p.reasons || []).filter((x) => x !== '아직 안 본 작품').slice(0, 3);
+  return `<div class="reco">${p.poster ? `<img src="${esc(p.poster.replace('http://', 'https://'))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<img alt="">'}
+    <div style="min-width:0;flex:1"><div class="t">${esc(p.title)}</div>
+    <div class="m">${esc(p.venue || '')} · ${esc(fmt(p.start_date))}~${esc(fmt(p.end_date))}</div>
+    <ul>${(reasons.length ? reasons : ['아직 안 본 작품']).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+    <div class="acts">${link ? `<a class="primary" href="${esc(link.url)}" target="_blank" rel="noopener">예매처 보기</a>` : ''}<button data-ask="${esc(`「${p.title}」 어떤 공연이야? 나한테 맞아?`)}">티캣에게 묻기</button></div></div></div>`;
+}
+const fmt = (d) => (d ? d.slice(5).replace('-', '.') : '');
+const ago = (t) => { const m = Math.round((Date.now() - Date.parse(t)) / 60000); return m < 1 ? '방금' : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.round(m / 60)}시간 전` : `${Math.round(m / 1440)}일 전`; };
+$('#refreshBtn').onclick = () => { loadHome(); toast('새로고침했어요'); };
+
+// 대화
+function addMsg(who, text, wait) { const d = document.createElement('div'); d.className = `msg ${who}${wait ? ' wait' : ''}`; d.textContent = text; $('#msgs').appendChild(d); $('#scroll').scrollTop = 1e9; return d; }
+let busy = false;
+async function send(text) {
+  text = (text || '').trim(); if (!text || busy) return;
+  busy = true; addMsg('me', text); chat.push({ role: 'user', content: text });
+  const w = addMsg('bot', '티캣이 찾는 중이에요…', true);
+  const slow = setTimeout(() => { w.textContent = '서버를 깨우는 중이에요. 처음엔 30초쯤 걸려요…'; }, 6000);
+  try {
+    const r = await api('/api/chat', { method: 'POST', body: JSON.stringify({ messages: chat }) });
+    w.classList.remove('wait'); w.textContent = r.text; chat.push({ role: 'assistant', content: r.text });
+    if (r.steps?.some((s) => s.tool === 'create_watch' && s.ok)) loadHome();
+  } catch (e) { w.textContent = '지금은 답을 못 했어요. 잠시 후 다시 말씀해 주세요.'; chat.pop(); }
+  clearTimeout(slow); busy = false;
+}
+$('#composer').onsubmit = (e) => { e.preventDefault(); const v = $('#chatIn').value; $('#chatIn').value = ''; send(v); };
+
+// 내 티켓
+async function loadTickets() {
+  const { data } = await sb.from('ticat_tickets').select('*').order('show_date', { ascending: false });
+  $('#ticketCount').textContent = data?.length ? `${data.length}장` : '';
+  $('#ticketList').innerHTML = data?.length ? data.map((t) => `<div class="row"><span class="dot"></span><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700">${esc(t.title)}</div><div class="muted" style="font-size:12px">${esc(t.show_date || '')} ${esc(t.show_time || '')} · ${esc(t.venue || '')}${t.cast?.length ? ' · ' + esc(t.cast.join(', ')) : ''}</div></div><button class="chip" data-del="${t.id}" aria-label="삭제">삭제</button></div>`).join('') : '<div class="empty">아직 등록한 티켓이 없어요</div>';
+}
+$('#ticketList').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-del]'); if (!b || !confirm('이 관람 기록을 삭제할까요?')) return;
+  await sb.from('ticat_tickets').delete().eq('id', b.dataset.del); loadTickets(); toast('삭제했어요');
+});
+let titleTimer;
+$('#t_title').addEventListener('input', (e) => {
+  clearTimeout(titleTimer); const q = e.target.value.trim(); if (q.length < 2) return;
+  titleTimer = setTimeout(async () => {
+    const { data } = await sb.from('ticat_performances').select('title,venue').ilike('title', `%${q}%`).limit(8);
+    $('#titleList').innerHTML = (data || []).map((d) => `<option value="${esc(d.title)}">${esc(d.venue || '')}</option>`).join('');
+    const hit = (data || []).find((d) => d.title === q); if (hit && !$('#t_venue').value) $('#t_venue').value = hit.venue || '';
+  }, 250);
+});
+$('#ticketForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const row = { user_id: session.user.id, title: $('#t_title').value.trim(), show_date: $('#t_date').value || null, show_time: $('#t_time').value || null,
+    venue: $('#t_venue').value.trim() || null, cast: $('#t_cast').value.split(/[,，]/).map((s) => s.trim()).filter(Boolean),
+    seat_grade: $('#t_grade').value || null, price: +$('#t_price').value || null, seat: $('#t_seat').value.trim() || null };
+  const { data: perf } = await sb.from('ticat_performances').select('id').eq('title', row.title).limit(1);
+  if (perf?.[0]) row.performance_id = perf[0].id;
+  const { error } = await sb.from('ticat_tickets').insert(row);
+  if (error) return toast('저장하지 못했어요');
+  e.target.reset(); $('#t_time').value = '19:30'; toast('관람 기록을 저장했어요'); loadTickets(); loadHome();
+};
+
+// 내 정보 · 취향
+const STYLES = ['창작', '라이선스', '대극장', '소극장', '코미디', '감동·드라마', '록·팝', '클래식풍', '판타지', '역사·시대극', '가족'];
+const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
+const TIMES = ['낮 공연', '저녁 공연', '상관없음'];
+const SEATS = ['1층 앞쪽', '1층 중앙', '1층 뒤쪽', '2층 이상', '상관없음'];
+function chipGroup(el, items, selected, single) {
+  el.innerHTML = items.map((x) => `<button type="button" class="chip${selected.includes(x) ? ' on' : ''}" aria-pressed="${selected.includes(x)}">${esc(x)}</button>`).join('');
+  el.onclick = (e) => { const b = e.target.closest('.chip'); if (!b) return; if (single) el.querySelectorAll('.chip').forEach((c) => { if (c !== b) { c.classList.remove('on'); c.setAttribute('aria-pressed', 'false'); } }); b.classList.toggle('on'); b.setAttribute('aria-pressed', b.classList.contains('on')); };
+}
+const picked = (el) => [...el.querySelectorAll('.chip.on')].map((b) => b.textContent);
+function tagBox(box, values) {
+  const input = box.querySelector('input'); let list = [...values];
+  const draw = () => { box.querySelectorAll('.tag').forEach((t) => t.remove()); list.forEach((v, i) => { const t = document.createElement('span'); t.className = 'tag'; t.innerHTML = `${esc(v)}<button type="button" aria-label="${esc(v)} 삭제">×</button>`; t.querySelector('button').onclick = () => { list.splice(i, 1); draw(); }; box.insertBefore(t, input); }); };
+  const add = () => { input.value.split(/[,，]/).map((s) => s.trim()).filter(Boolean).forEach((v) => { if (!list.includes(v) && list.length < 20) list.push(v); }); input.value = ''; draw(); };
+  input.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); add(); } };
+  input.onblur = add; draw();
+  return () => { add(); return list; };
+}
+let getActors = () => [], getShows = () => [];
+async function loadPrefs() { const { data } = await sb.from('ticat_profiles').select('*').eq('id', session.user.id).maybeSingle(); prefs = data || {}; }
+function fillPrefForm() {
+  $('#p_nick').value = prefs.nickname || '';
+  getActors = tagBox($('#actorBox'), prefs.fav_actors || []);
+  getShows = tagBox($('#showBox'), prefs.fav_shows || []);
+  chipGroup($('#styleChips'), STYLES, prefs.fav_styles || []);
+  chipGroup($('#dayChips'), DAYS, prefs.pref_days || []);
+  chipGroup($('#timeChips'), TIMES, prefs.pref_time ? [prefs.pref_time] : [], true);
+  chipGroup($('#seatChips'), SEATS, prefs.seat_pref ? [prefs.seat_pref] : [], true);
+  $('#p_budget').value = prefs.budget_per_show || '';
+  $('#p_region').value = prefs.region || '';
+}
+$('#prefForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const row = { id: session.user.id, nickname: $('#p_nick').value.trim() || null, fav_actors: getActors(), fav_shows: getShows(),
+    fav_styles: picked($('#styleChips')), pref_days: picked($('#dayChips')), pref_time: picked($('#timeChips'))[0] || null,
+    seat_pref: picked($('#seatChips'))[0] || null, budget_per_show: +$('#p_budget').value || null, region: $('#p_region').value || null, updated_at: new Date().toISOString() };
+  const { error } = await sb.from('ticat_profiles').upsert(row);
+  if (error) return toast('저장하지 못했어요');
+  prefs = row; toast('취향을 저장했어요. 추천에 바로 반영할게요'); go('home'); loadHome();
+};
 </script>
-</body></html>
+</body>
+</html>
