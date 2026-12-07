@@ -121,49 +121,55 @@ input.i,select.i,textarea.i{width:100%;border:1px solid var(--line);border-radiu
       <section class="screen on" id="s-home">
         <div class="hero">
           <p id="heroSub">불러오는 중…</p>
-          <h1 id="heroTitle">안녕하세요</h1>
+          <h1 id="heroTitle">오늘 볼 공연, 티캣이 딱 골라 드려요</h1>
           <div id="heroArt"></div>
         </div>
 
-        <form id="searchForm" style="margin-top:12px;display:flex;gap:8px">
-          <label class="sr" for="searchIn">배우나 작품으로 찾기</label>
-          <input class="i" id="searchIn" placeholder="배우·작품 이름 (예: 홍광호)" autocomplete="off">
-          <button class="btn" style="flex-shrink:0">찾기</button>
-        </form>
-        <div id="searchResult"></div>
+        <!-- 둘러보기: 취향 10초 → 바로 픽 -->
+        <div id="quickTaste" class="card" style="margin-top:12px;display:none">
+          <b style="font-size:15px">10초만요. 누구를 좋아하세요?</b>
+          <p class="muted" style="margin:4px 0 10px">배우 한 명, 스타일 하나면 티캣이 오늘의 픽을 골라요.</p>
+          <div class="taginput" id="qtActorBox"><input id="qt_actor" placeholder="좋아하는 배우 (예: 홍광호) Enter" aria-label="좋아하는 배우"></div>
+          <div class="chips" id="qtStyle" style="margin-top:10px"></div>
+          <button class="btn block" style="margin-top:12px" id="qtGo">오늘의 픽 받기</button>
+        </div>
         <div id="tasteNudge" class="card" style="margin-top:12px;display:none">
-          <b style="font-size:14px">내 취향을 알려주면 추천이 정확해져요</b>
-          <p class="muted" style="margin:4px 0 10px">좋아하는 배우·작품·요일·예산을 30초면 적을 수 있어요.</p>
+          <b style="font-size:14px">취향을 알려주면 픽이 날카로워져요</b>
+          <p class="muted" style="margin:4px 0 10px">좋아하는 배우·요일·예산을 30초면 적을 수 있어요.</p>
           <button class="btn" data-go="info">내 취향 적기</button>
         </div>
 
-        <h2>지금 볼 만한 공연 <small id="recoNote"></small></h2>
-        <div id="recoList"><div class="empty">추천을 만드는 중… (서버가 잠들어 있으면 30초쯤 걸려요)</div></div>
+        <h2>🎯 오늘의 픽 <small id="recoNote"></small></h2>
+        <div id="pickMain"><div class="empty">고르는 중… (서버가 잠들어 있으면 30초쯤 걸려요)</div></div>
+        <div id="pickAlt"></div>
 
-        <h2>티캣에게 부탁하기</h2>
+        <h2>🤝 지금 용병 구해요 <small><a href="#" data-go="mate">전체 보기</a></small></h2>
+        <div id="homeMate"><div class="empty">불러오는 중…</div></div>
+
+        <h2>💺 방금 올라온 인증 좌석 <small><a href="#" data-go="seats">좌석 보기</a></small></h2>
+        <div class="list" id="homeSeats"><div class="empty">불러오는 중…</div></div>
+
+        <h2>티캣에게 시키기</h2>
         <div class="grid2">
-          <button class="action" data-ask="이번 주말에 내가 좋아할 만한 공연 찾아줘"><b>이번 주말 뭐 볼까?</b><span>내 취향 기준 추천</span></button>
-          <button class="action" data-ask="내가 아직 안 본 작품 중에서 3개만 추천해줘"><b>안 본 작품 추천</b><span>3개만 골라줘</span></button>
-          <button class="action" data-ask="내가 좋아하는 배우가 나오는 공연 찾아줘"><b>내 배우 공연 찾기</b><span>출연 중·예정</span></button>
-          <button class="action" data-ask="내가 좋아하는 배우들 새 공연 나오면 알려주게 감시 걸어줘"><b>배우 감시 걸기</b><span>새 공연·캐스팅 알림</span></button>
-          <button class="action" data-ask="올해 내가 뮤지컬에 얼마 썼어?"><b>올해 얼마 썼지?</b><span>관람 지출 계산</span></button>
-          <button class="action" data-ask="내가 가장 많이 본 배우가 누구야?"><b>최다 관람 배우</b><span>관람 기록 통계</span></button>
+          <button class="action" data-ask="이번 주말에 나한테 딱 맞는 공연 하나만 골라줘"><b>이번 주말 하나만</b><span>단호하게 1개 픽</span></button>
+          <button class="action" data-ask="내가 좋아하는 배우 나오는 공연 중에 하나 골라주고 어느 자리가 좋은지도 알려줘"><b>내 배우 + 명당</b><span>공연·좌석 같이</span></button>
+          <button class="action" data-ask="샤롯데씨어터에서 시야 제일 좋은 자리 어디야?"><b>이 극장 명당은?</b><span>인증 좌석 평가 기준</span></button>
+          <button class="action" data-ask="내가 좋아하는 배우들 새 공연이나 캐스팅 뜨면 알려주게 감시 걸어줘"><b>배우 감시 걸기</b><span>새 캐스팅 알림</span></button>
         </div>
 
         <div id="memberOnly">
         <h2>감시 중 <small id="watchCount"></small></h2>
         <div class="list" id="watchList"><div class="empty">아직 감시 중인 게 없어요</div></div>
-
         <h2>알림</h2>
         <div class="list" id="noteList"><div class="empty">새 알림이 없어요</div></div>
         </div>
-        <p class="src">공연 정보 출처: (재)예술경영지원센터 공연예술통합전산망(www.kopis.or.kr)</p>
+        <p class="src">추천 근거 데이터: (재)예술경영지원센터 공연예술통합전산망(www.kopis.or.kr)</p>
       </section>
 
       <!-- 대화 -->
       <section class="screen" id="s-chat">
         <h1 style="font-size:18px">티캣에게 말하기</h1>
-        <p class="muted" style="margin:0 0 8px">예: "김준수 나오는 공연 중 토요일 저녁 15만원 이하로 찾아줘"</p>
+        <p class="muted" style="margin:0 0 8px">예: "토요일 저녁 15만원 이하로 하나만 골라줘"</p>
         <div class="msgs" id="msgs"></div>
       </section>
 
@@ -190,6 +196,9 @@ input.i,select.i,textarea.i{width:100%;border:1px solid var(--line);border-radiu
           </div>
           <label class="f" for="t_seat">좌석</label>
           <input class="i" id="t_seat" placeholder="예: 1층 B열 7번">
+          <label class="f" for="t_photo">📸 티켓 사진 (선택 · 좌석 평가에 '사진 인증'이 붙어요)</label>
+          <input class="i" id="t_photo" type="file" accept="image/*">
+          <p class="muted" style="font-size:11px;margin:4px 0 0">사진은 나만 볼 수 있게 비공개로 보관해요. 바코드·QR·이름은 가리고 찍어 주세요.</p>
           <button class="btn block" style="margin-top:16px" type="submit">관람 기록 저장</button>
         </form>
         <h2>등록한 티켓 <small id="ticketCount"></small></h2>
@@ -199,7 +208,7 @@ input.i,select.i,textarea.i{width:100%;border:1px solid var(--line);border-radiu
       <!-- 좌석 평가 -->
       <section class="screen" id="s-seats">
         <h1 style="font-size:18px">공연장 좌석 평가</h1>
-        <p class="muted" style="margin:0">관객이 직접 앉아 본 자리의 시야·음향 평가예요.</p>
+        <p class="muted" style="margin:0">관람 기록(티켓)을 인증한 팬만 남길 수 있는 좌석 평가예요.</p>
         <div class="chips" id="venueChips" style="margin-top:12px"></div>
         <form id="venueForm" style="display:flex;gap:8px;margin-top:10px">
           <label class="sr" for="venueIn">공연장 검색</label>
@@ -208,9 +217,11 @@ input.i,select.i,textarea.i{width:100%;border:1px solid var(--line);border-radiu
           <button class="btn" style="flex-shrink:0">보기</button>
         </form>
         <div id="seatSummary"></div>
-        <button class="btn block" style="margin-top:14px" id="seatWriteBtn">💺 내가 앉았던 좌석 평가하기</button>
+        <button class="btn block" style="margin-top:14px" id="seatWriteBtn">💺 내 티켓으로 좌석 평가하기</button>
+        <div id="seatPick"></div>
         <form id="seatForm" class="card" style="margin-top:12px;display:none">
-          <label class="f" for="sv_venue" style="margin-top:0">공연장 *</label>
+          <div id="sv_ticket" style="font-size:13px;margin-bottom:6px"></div>
+          <label class="f" for="sv_venue">공연장 *</label>
           <input class="i" id="sv_venue" list="venueList" required>
           <div class="grid2">
             <div><label class="f" for="sv_floor">층</label><select class="i" id="sv_floor"><option>1층</option><option>2층</option><option>3층</option><option>박스석</option></select></div>
@@ -227,6 +238,7 @@ input.i,select.i,textarea.i{width:100%;border:1px solid var(--line);border-radiu
           <label class="f">이런 자리였어요</label><div class="chips" id="seatTags"></div>
           <label class="f" for="sv_comment">한 줄 평</label>
           <textarea class="i" id="sv_comment" rows="2" maxlength="300" placeholder="예: 배우 표정까지 잘 보이고 단차가 좋아요"></textarea>
+          <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px"><input type="checkbox" id="sv_nick" checked style="width:20px;height:20px"> 이 자리 다녀간 팬 목록에 내 닉네임 보이기 (끄면 '익명 팬')</label>
           <button class="btn block" style="margin-top:14px" type="submit">평가 저장</button>
         </form>
         <p class="src">좌석 평가는 개인의 관람 경험이에요. 극장 리모델링·좌석 배치는 바뀔 수 있어요.</p>
@@ -234,7 +246,7 @@ input.i,select.i,textarea.i{width:100%;border:1px solid var(--line);border-radiu
 
       <!-- 품앗이 티켓팅 -->
       <section class="screen" id="s-mate">
-        <h1 style="font-size:18px">🤝 품앗이 티켓팅</h1>
+        <h1 style="font-size:18px">🤝 용병 · 품앗이 티켓팅</h1>
         <p class="muted" style="margin:0">티켓 오픈 때 서로 같이 예매를 시도해 주고, 도움은 장부에 남겨 서로 갚아요.</p>
         <details class="rules" style="margin-top:10px" open>
           <summary><b>꼭 지켜 주세요 (어기면 이용이 정지돼요)</b></summary>
@@ -327,10 +339,10 @@ input.i,select.i,textarea.i{width:100%;border:1px solid var(--line);border-radiu
     </form>
 
     <nav class="tabs" aria-label="메뉴">
-      <button data-go="home" class="on">🏠<span>홈</span></button>
+      <button data-go="home" class="on">🎯<span>픽</span></button>
       <button data-go="seats">💺<span>좌석</span></button>
       <button data-go="chat">🐱<span>TiCAT</span></button>
-      <button data-go="mate">🤝<span>품앗이</span></button>
+      <button data-go="mate">🤝<span>용병</span></button>
       <button data-go="info">👤<span>MY</span></button>
     </nav>
   </div>
@@ -393,7 +405,7 @@ function go(name) {
   if (name === 'info') fillPrefForm();
   if (name === 'seats') loadSeats();
   if (name === 'mate') loadMate();
-  if (name === 'chat' && !chat.length) addMsg('bot', session ? '안녕하세요, 티캣이에요. 보고 싶은 공연, 좋아하는 배우, 예산을 말해 주시면 찾아서 정리해 드릴게요.' : '안녕하세요, 티캣이에요. 로그인 없이도 공연 찾기는 3번까지 물어볼 수 있어요. 예: "홍광호 나오는 공연 있어?"');
+  if (name === 'chat' && !chat.length) addMsg('bot', session ? '안녕하세요, 티캣이에요. 조건을 말해 주시면 딱 하나 골라 드리고, 명당 자리와 용병 요청까지 챙길게요.' : '안녕하세요, 티캣이에요. 로그인 없이 3번까지 시켜 볼 수 있어요. 예: "홍광호 나오는 공연 하나만 골라줘", "샤롯데 명당 어디야?"');
 }
 document.addEventListener('click', (e) => {
   const l = e.target.closest('[data-login]'); if (l) { e.preventDefault(); askLogin(l.dataset.login); return; }
@@ -415,28 +427,68 @@ function render() {
   if (session) { closeLogin(); savePendingPrefs().then(loadPrefs).then(loadHome); } else loadGuest();
 }
 
-// 둘러보기(비로그인): 공개 공연 데이터만으로 홈 구성
+// 둘러보기(비로그인): 취향 10초 → 바로 픽 (공연 목록은 보여주지 않음)
+const guestTaste = () => { try { return JSON.parse(localStorage.getItem('ticat_pending_prefs') || 'null') || {}; } catch { return {}; } };
+let getQtActors = () => [];
 async function loadGuest() {
   $('#heroSub').textContent = '로그인 없이 둘러보는 중';
-  $('#heroTitle').textContent = '지금 볼 만한 뮤지컬, 티캣이 찾아 드려요';
+  $('#heroTitle').textContent = '오늘 볼 공연, 티캣이 딱 골라 드려요';
   $('#tasteNudge').style.display = 'none'; $('#memberOnly').style.display = 'none';
-  $('#recoNote').textContent = '예매처가 열린 공연';
+  const t = guestTaste();
+  $('#quickTaste').style.display = 'block';
+  getQtActors = tagBox($('#qtActorBox'), t.fav_actors || []);
+  chipGroup($('#qtStyle'), ['대극장', '소극장', '창작', '라이선스', '코미디', '감동·드라마'], t.fav_styles || []);
+  guestPick(t);
+  loadHomeSide();
+}
+$('#qtGo').onclick = () => {
+  const t = { ...guestTaste(), fav_actors: getQtActors(), fav_styles: picked($('#qtStyle')) };
+  try { localStorage.setItem('ticat_pending_prefs', JSON.stringify(t)); } catch {}
+  guestPick(t); $('#pickMain').scrollIntoView({ behavior: 'smooth' });
+};
+async function guestPick(t) {
   const today = new Date().toISOString().slice(0, 10), to = new Date(Date.now() + 45 * 864e5).toISOString().slice(0, 10);
-  const { data, error } = await sb.from('ticat_performances').select('id,title,venue,area,start_date,end_date,cast_text,poster,booking_links').lte('start_date', to).gte('end_date', today).neq('cast_text', '').limit(400);
-  if (error) { $('#recoList').innerHTML = '<div class="empty">공연 정보를 불러오지 못했어요</div>'; return; }
+  const { data, error } = await sb.from('ticat_performances').select('id,title,venue,area,start_date,end_date,cast_text,poster,booking_links,is_original,is_license').lte('start_date', to).gte('end_date', today).neq('cast_text', '').limit(500);
+  if (error) { $('#pickMain').innerHTML = '<div class="empty">지금은 고르지 못했어요. 새로고침해 주세요</div>'; return; }
+  const actors = t.fav_actors || [], st = t.fav_styles || [];
   const runDays = (p) => (Date.parse(p.end_date) - Date.parse(p.start_date)) / 864e5;
-  const seoul = (p) => (!p.area || p.area.includes('서울') ? 1 : 0);
-  const picks = (data || []).filter((p) => (p.booking_links || []).length && !/어린이|아동|키즈|가족뮤지컬/.test(`${p.title} ${p.venue || ''}`))
-    .sort((a, b) => seoul(b) - seoul(a) || runDays(b) - runDays(a)).slice(0, 8)
-    .map((p) => ({ ...p, reasons: [`${p.venue || ''}`, (p.cast_text || '').split(',').slice(0, 3).join(', ') + ((p.cast_text || '').split(',').length > 3 ? ' 등' : '')].filter(Boolean) }));
-  $('#recoList').innerHTML = picks.length ? picks.map(recoCard).join('') : '<div class="empty">조건에 맞는 공연을 아직 못 찾았어요</div>';
+  const scored = (data || []).filter((p) => (p.booking_links || []).length && !/어린이|아동|키즈|가족뮤지컬|청소년|발표회/.test(`${p.title} ${p.venue || ''}`)).map((p) => {
+    const why = []; let s = 0;
+    const hit = actors.filter((a) => (p.cast_text || '').includes(a)); if (hit.length) { s += 1 + hit.length * 0.3; why.push(`${hit.join('·')} 출연`); }
+    if (st.includes('창작') && p.is_original) { s += 0.15; why.push('창작 뮤지컬'); }
+    if (st.includes('라이선스') && p.is_license) { s += 0.15; why.push('라이선스 뮤지컬'); }
+    const big = /샤롯데|블루스퀘어|충무아트센터 대극장|디큐브|세종문화회관|예술의전당|LG아트센터|오페라극장/.test(p.venue || '');
+    if (st.includes('대극장') && big) { s += 0.12; why.push('대극장'); } if (st.includes('소극장') && !big) { s += 0.12; why.push('소극장'); }
+    if (!p.area || p.area.includes('서울')) s += 0.1; else s -= 0.5;
+    const d = runDays(p); s += d >= 28 ? 0.08 : d < 2 ? -0.1 : 0;
+    if (!why.length) why.push(d >= 28 ? '공연 기간이 넉넉해 회차 고르기 쉬워요' : '곧 막 오르는 공연');
+    return { ...p, score: s, reasons: why };
+  }).sort((a, b) => b.score - a.score);
+  $('#recoNote').textContent = actors.length || st.length ? '방금 고른 취향 기준' : '취향을 고르면 더 정확해요';
+  renderPicks(scored.slice(0, 3), !actors.length && !st.length);
+}
+function renderPicks(items, generic) {
+  if (!items.length) { $('#pickMain').innerHTML = '<div class="empty">딱 맞는 공연을 아직 못 찾았어요. 취향을 조금 넓혀 보세요</div>'; $('#pickAlt').innerHTML = ''; return; }
+  $('#pickMain').innerHTML = pickCard(items[0], true);
+  $('#pickAlt').innerHTML = items.length > 1 ? `<p class="muted" style="margin:10px 0 6px;font-size:12px">${generic ? '다른 선택지' : '이것도 괜찮아요'}</p>` + items.slice(1, 3).map((p) => pickCard(p, false)).join('') : '';
+}
+// 홈 공통: 용병 요청 · 인증 좌석 미리보기
+async function loadHomeSide() {
+  const since = new Date(Date.now() - 3600e3).toISOString();
+  const { data: reqs } = await sb.from('ticat_mate_requests').select('id,title,open_at,seat_grade,qty,handover,nickname').eq('status', 'open').gte('open_at', since).order('open_at').limit(3);
+  $('#homeMate').innerHTML = reqs?.length ? `<div class="list">${reqs.map((r) => `<a class="row" href="#" data-go="mate" style="color:inherit"><span class="dot"></span><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700">${esc(r.title)}</div><div class="muted" style="font-size:12px">🕐 오픈 ${esc(dt(r.open_at))}${r.seat_grade ? ` · ${esc(r.seat_grade)}석` : ''} · ${r.qty}매 · ${esc(r.nickname || '팬')}</div></div><span class="badge red">${HAND[r.handover]}</span></a>`).join('')}</div>`
+    : `<div class="card"><b style="font-size:14px">열린 용병 요청이 없어요</b><p class="muted" style="margin:4px 0 10px">티켓 오픈 앞두고 있다면 같이 시도해 줄 팬을 구해 보세요. 돈은 오가지 않아요.</p><button class="btn" data-go="mate">용병 요청하기</button></div>`;
+  const { data: sv } = await sb.from('ticat_seat_reviews').select('venue,floor,zone,row_no,overall,comment,nickname,show_nick,verified_photo,ticket_id,created_at').not('ticket_id', 'is', null).order('created_at', { ascending: false }).limit(3);
+  $('#homeSeats').innerHTML = sv?.length ? sv.map((r) => `<a class="row" href="#" data-go="seats" style="color:inherit;align-items:flex-start"><span style="color:#FFB400;flex-shrink:0">${'★'.repeat(r.overall)}</span><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700">${esc(r.venue)} · ${esc([r.floor, r.zone, r.row_no].filter(Boolean).join(' '))}</div>${r.comment ? `<div style="font-size:13px">${esc(r.comment)}</div>` : ''}<div class="muted" style="font-size:11px">${verBadge(r)} ${esc(seatNick(r))}</div></div></a>`).join('')
+    : '<div class="empty">아직 인증 좌석 평가가 없어요. 관람 기록을 등록하고 첫 평가를 남겨 주세요!</div>';
 }
 
 // 홈
 async function loadHome() {
-  $('#memberOnly').style.display = 'block';
+  $('#memberOnly').style.display = 'block'; $('#quickTaste').style.display = 'none';
+  loadHomeSide();
   const name = prefs.nickname || session.user.user_metadata?.name || session.user.user_metadata?.full_name || '';
-  $('#heroTitle').textContent = name ? `${name}님, 오늘 볼 공연 찾아드릴게요` : '오늘 볼 공연 찾아드릴게요';
+  $('#heroTitle').textContent = name ? `${name}님, 오늘은 이거 보세요` : '오늘은 이거 보세요';
   try {
     const h = await api('/api/home');
     const p = h.profile;
@@ -451,34 +503,31 @@ async function loadHome() {
 }
 async function loadReco() {
   try {
-    const r = await api('/api/recommend?days=45&k=5');
-    $('#recoNote').textContent = r.personalized ? '내 취향 기준' : '취향 정보가 적어 일반 추천이에요';
-    $('#recoList').innerHTML = r.items.length ? r.items.map(recoCard).join('') : '<div class="empty">조건에 맞는 공연을 아직 못 찾았어요</div>';
-  } catch (e) { $('#recoList').innerHTML = '<div class="empty">추천을 불러오지 못했어요. 새로고침해 주세요.</div>'; }
+    const r = await api('/api/recommend?days=45&k=3');
+    $('#recoNote').textContent = r.personalized ? '내 취향·관람 기록 기준' : '취향 정보가 적어 일반 픽이에요';
+    renderPicks(r.items || [], !r.personalized);
+  } catch (e) { $('#pickMain').innerHTML = '<div class="empty">픽을 불러오지 못했어요. 새로고침해 주세요.</div>'; }
 }
-function recoCard(p) {
+// 픽 카드: 공연 소개 대신 "왜 너에게"와 다음 행동(예매·좌석·용병·알림)
+function pickCard(p, main) {
   const link = (p.booking_links || [])[0];
-  const reasons = (p.reasons || []).filter((x) => x !== '아직 안 본 작품').slice(0, 3);
-  return `<div class="reco">${p.poster ? `<img src="${esc(p.poster.replace('http://', 'https://'))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<img alt="">'}
-    <div style="min-width:0;flex:1"><div class="t">${esc(p.title)}</div>
-    <div class="m">${esc(p.venue || '')} · ${esc(fmt(p.start_date))}~${esc(fmt(p.end_date))}</div>
+  const reasons = (p.reasons || []).filter((x) => x !== '아직 안 본 작품').slice(0, main ? 3 : 2);
+  const venue = (p.venue || '').replace(/\s*\(.*\)$/, '');
+  const acts = `${link ? `<a class="primary" href="${esc(link.url)}" target="_blank" rel="noopener">예매처</a>` : ''}<button data-seatvenue="${esc(venue)}">💺 명당</button><button data-mateshow="${esc(p.title)}">🤝 용병</button>${main ? `<button data-ask="${esc(`「${p.title}」 나한테 맞는 이유랑 추천 회차·좌석 알려줘`)}">🐱 더 묻기</button>` : ''}`;
+  if (!main) return `<div class="reco" style="padding:8px"><div style="min-width:0;flex:1"><div class="t" style="font-size:14px">${esc(p.title)}</div><div class="m">${esc(venue)} · ~${esc(fmt(p.end_date))}${reasons.length ? ' · ' + esc(reasons.join(' · ')) : ''}</div><div class="acts">${acts}</div></div></div>`;
+  return `<div class="reco" style="border:2px solid var(--red)">${p.poster ? `<img src="${esc(p.poster.replace('http://', 'https://'))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<img alt="">'}
+    <div style="min-width:0;flex:1"><span class="badge red">TiCAT 픽</span><div class="t" style="margin-top:4px">${esc(p.title)}</div>
+    <div class="m">${esc(venue)} · ~${esc(fmt(p.end_date))}</div>
     <ul>${(reasons.length ? reasons : ['아직 안 본 작품']).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-    <div class="acts">${link ? `<a class="primary" href="${esc(link.url)}" target="_blank" rel="noopener">예매처 보기</a>` : ''}<button data-ask="${esc(`「${p.title}」 어떤 공연이야? 나한테 맞아?`)}">${session ? '티캣에게 묻기' : '나한테 맞을까?'}</button></div></div></div>`;
+    <div class="acts" style="flex-wrap:wrap">${acts}</div></div></div>`;
 }
+document.addEventListener('click', (e) => {
+  const sv = e.target.closest('[data-seatvenue]'); if (sv) { curVenue = sv.dataset.seatvenue || curVenue; go('seats'); return; }
+  const ms = e.target.closest('[data-mateshow]'); if (ms) { go('mate'); if (!session) return askLogin('용병 요청은 로그인하면 올릴 수 있어요. 요청 둘러보기는 로그인 없이도 돼요.'); $('#mateForm').style.display = 'block'; $('#mr_title').value = ms.dataset.mateshow; $('#mateForm').scrollIntoView({ behavior: 'smooth' }); }
+});
 const fmt = (d) => (d ? d.slice(5).replace('-', '.') : '');
 const ago = (t) => { const m = Math.round((Date.now() - Date.parse(t)) / 60000); return m < 1 ? '방금' : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.round(m / 60)}시간 전` : `${Math.round(m / 1440)}일 전`; };
-$('#refreshBtn').onclick = () => { session ? loadHome() : loadGuest(); toast('새로고침했어요'); };
-
-// 배우·작품 검색 (로그인 없이)
-$('#searchForm').onsubmit = async (e) => {
-  e.preventDefault(); const q = $('#searchIn').value.trim(); if (q.length < 2) return toast('두 글자 이상 입력해 주세요');
-  $('#searchResult').innerHTML = '<div class="empty">찾는 중…</div>';
-  const today = new Date().toISOString().slice(0, 10);
-  const { data } = await sb.from('ticat_performances').select('id,title,venue,start_date,end_date,cast_text,poster,booking_links').gte('end_date', today).or(`title.ilike.%${q.replace(/[%,()]/g, '')}%,cast_text.ilike.%${q.replace(/[%,()]/g, '')}%`).order('start_date').limit(10);
-  const items = (data || []).map((p) => ({ ...p, reasons: [(p.cast_text || '').includes(q) ? `${q} 출연` : `${p.venue || ''}`, (p.cast_text || '').split(',').slice(0, 3).join(', ')].filter(Boolean) }));
-  $('#searchResult').innerHTML = `<h2>"${esc(q)}" 검색 결과 <small>${items.length}건</small></h2>` + (items.length ? items.map(recoCard).join('') : '<div class="empty">지금 공연 중이거나 예정인 공연이 없어요</div>')
-    + (session ? '' : `<p class="muted" style="text-align:center;font-size:12px">${esc(q)}의 새 공연 소식을 받고 싶다면 <a href="#" data-login="배우 감시는 로그인하면 바로 걸 수 있어요.">로그인하고 감시 걸기</a></p>`);
-};
+$('#refreshBtn').onclick = () => { session ? loadHome() : guestPick(guestTaste()); loadHomeSide(); toast('새로고침했어요'); };
 
 // 대화
 // 티캣 답변의 굵은 글씨·링크·목록만 안전하게 표시 (그 외 HTML은 모두 이스케이프)
@@ -510,15 +559,35 @@ $('#composer').onsubmit = (e) => { e.preventDefault(); const v = $('#chatIn').va
 // 내 티켓
 async function loadTickets() {
   const { data } = await sb.from('ticat_tickets').select('*').order('show_date', { ascending: false });
+  myTickets = data || [];
+  const { data: rv } = await sb.from('ticat_seat_reviews').select('ticket_id').eq('user_id', session.user.id).not('ticket_id', 'is', null);
+  const rated = new Set((rv || []).map((r) => r.ticket_id));
   $('#ticketCount').textContent = data?.length ? `${data.length}장` : '';
-  $('#ticketList').innerHTML = data?.length ? data.map((t) => `<div class="row"><span class="dot"></span><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700">${esc(t.title)}</div><div class="muted" style="font-size:12px">${esc(t.show_date || '')} ${esc(t.show_time || '')} · ${esc(t.venue || '')}${t.cast?.length ? ' · ' + esc(t.cast.join(', ')) : ''}</div></div><div style="display:flex;flex-direction:column;gap:4px"><button class="chip" data-rate='${esc(JSON.stringify({ venue: t.venue || '', show: t.title, seat: t.seat || '' }))}'>좌석 평가</button><button class="chip" data-del="${t.id}" aria-label="삭제">삭제</button></div></div>`).join('') : '<div class="empty">아직 등록한 티켓이 없어요</div>';
+  $('#ticketList').innerHTML = data?.length ? data.map((t) => `<div class="row"><span class="dot"></span><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700">${esc(t.title)}</div><div class="muted" style="font-size:12px">${esc(t.show_date || '')} ${esc(t.show_time || '')} · ${esc(t.venue || '')}${t.cast?.length ? ' · ' + esc(t.cast.join(', ')) : ''}</div></div><div style="display:flex;flex-direction:column;gap:4px">${rated.has(t.id) ? '<span class="badge blue">평가 완료</span>' : `<button class="chip on" data-rate="${t.id}">좌석 평가</button>`}${t.photo_path ? '<span class="badge">📸 인증됨</span>' : `<label class="chip" style="text-align:center">📸 인증<input type="file" accept="image/*" data-photo="${t.id}" hidden></label>`}<button class="chip" data-del="${t.id}" aria-label="삭제">삭제</button></div></div>`).join('') : '<div class="empty">아직 등록한 티켓이 없어요</div>';
 }
 $('#ticketList').addEventListener('click', async (e) => {
   const rt = e.target.closest('[data-rate]');
-  if (rt) { const d = JSON.parse(rt.dataset.rate); go('seats'); openSeatForm(d); return; }
+  if (rt) { const t = myTickets.find((x) => x.id === rt.dataset.rate); go('seats'); openSeatForm(t); return; }
   const b = e.target.closest('[data-del]'); if (!b || !confirm('이 관람 기록을 삭제할까요?')) return;
   await sb.from('ticat_tickets').delete().eq('id', b.dataset.del); loadTickets(); toast('삭제했어요');
 });
+$('#ticketList').addEventListener('change', async (e) => {
+  const f = e.target.closest('[data-photo]'); if (!f || !f.files[0]) return;
+  toast((await uploadTicketPhoto(f.dataset.photo, f.files[0])) ? '사진 인증 완료! 좌석 평가에 📸가 붙어요' : '사진을 올리지 못했어요'); loadTickets();
+});
+let myTickets = [];
+async function uploadTicketPhoto(ticketId, file) {
+  if (file.size > 8e6) { toast('8MB 이하 사진만 올릴 수 있어요'); return false; }
+  const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'jpg';
+  const path = `${session.user.id}/${ticketId}-${Date.now()}.${ext}`;
+  const { error } = await sb.storage.from('ticat-tickets').upload(path, file, { contentType: file.type || 'image/jpeg' });
+  if (error) return false;
+  const { error: e2 } = await sb.from('ticat_tickets').update({ photo_path: path }).eq('id', ticketId);
+  if (e2) return false;
+  // 이미 쓴 평가가 있으면 인증 표시 갱신 (트리거가 photo_path를 다시 확인)
+  await sb.from('ticat_seat_reviews').update({ ticket_id: ticketId }).eq('ticket_id', ticketId);
+  return true;
+}
 let titleTimer;
 $('#t_title').addEventListener('input', (e) => {
   clearTimeout(titleTimer); const q = e.target.value.trim(); if (q.length < 2) return;
@@ -535,8 +604,9 @@ $('#ticketForm').onsubmit = async (e) => {
     seat_grade: $('#t_grade').value || null, price: +$('#t_price').value || null, seat: $('#t_seat').value.trim() || null };
   const { data: perf } = await sb.from('ticat_performances').select('id').eq('title', row.title).limit(1);
   if (perf?.[0]) row.performance_id = perf[0].id;
-  const { error } = await sb.from('ticat_tickets').insert(row);
+  const { data: saved, error } = await sb.from('ticat_tickets').insert(row).select('id').single();
   if (error) return toast('저장하지 못했어요');
+  const file = $('#t_photo').files[0]; if (file && saved) await uploadTicketPhoto(saved.id, file);
   e.target.reset(); $('#t_time').value = '19:30'; toast('관람 기록을 저장했어요'); loadTickets(); loadHome();
 };
 
@@ -576,37 +646,59 @@ async function loadSeats() {
   const { data: vlist } = await sb.from('ticat_performances').select('venue').gte('end_date', new Date().toISOString().slice(0, 10)).limit(400);
   const names = [...new Set([...VENUES, ...(vlist || []).map((r) => (r.venue || '').replace(/\s*\(.*\)$/, ''))])].filter(Boolean);
   $('#venueList').innerHTML = names.slice(0, 200).map((n) => `<option value="${esc(n)}">`).join('');
-  const { data } = await sb.from('ticat_seat_reviews').select('*').ilike('venue', `%${vkey(curVenue)}%`).order('created_at', { ascending: false }).limit(300);
+  const { data } = await sb.from('ticat_seat_reviews').select('id,venue,floor,zone,row_no,seat_no,overall,view_score,sound_score,comfort_score,tags,comment,show_title,nickname,show_nick,verified_photo,ticket_id,created_at').ilike('venue', `%${vkey(curVenue)}%`).order('created_at', { ascending: false }).limit(300);
   const rows = data || [];
   if (!rows.length) { $('#seatSummary').innerHTML = `<h2>${esc(curVenue)}</h2><div class="card"><b>아직 평가가 없어요</b><p class="muted" style="margin:4px 0 0">이 공연장에 앉아 봤다면 첫 평가를 남겨 주세요. 다른 팬들에게 큰 도움이 돼요.</p></div>`; return; }
+  const nVer = rows.filter((r) => r.ticket_id).length, nPhoto = rows.filter((r) => r.verified_photo).length;
   const avg = (k) => (rows.reduce((s, r) => s + (r[k] || r.overall), 0) / rows.length).toFixed(1);
   const g = {};
   for (const r of rows) { const k = [r.floor, r.zone].filter(Boolean).join(' ') || '위치 미상'; (g[k] ||= []).push(r); }
-  const areas = Object.entries(g).map(([k, list]) => ({ k, n: list.length, o: list.reduce((s, r) => s + r.overall, 0) / list.length,
+  const areas = Object.entries(g).map(([k, list]) => ({ k, n: list.length, o: list.reduce((s, r) => s + r.overall, 0) / list.length, fans: [...new Set(list.map(seatNick))],
     tags: Object.entries(list.flatMap((r) => r.tags || []).reduce((m, t) => ((m[t] = (m[t] || 0) + 1), m), {})).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([t]) => t) })).sort((a, b) => b.o - a.o);
-  $('#seatSummary').innerHTML = `<h2>${esc(curVenue)} <small>평가 ${rows.length}개</small></h2>
+  $('#seatSummary').innerHTML = `<h2>${esc(curVenue)} <small>평가 ${rows.length}개 · 🎫${nVer} 📸${nPhoto}</small></h2>
     <div class="card"><div class="grid2" style="gap:10px">${[['종합', 'overall'], ['시야', 'view_score'], ['음향', 'sound_score'], ['편안함', 'comfort_score']].map(([l, k]) => `<div><div class="muted" style="font-size:12px">${l} <b style="color:var(--ink)">${avg(k)}</b></div><div class="bar"><i style="width:${avg(k) * 20}%"></i></div></div>`).join('')}</div></div>
-    <h2>구역별 <small>점수 높은 순</small></h2><div class="list">${areas.map((a) => `<div class="row"><b style="width:44px;color:var(--red)">${a.o.toFixed(1)}</b><div style="flex:1"><div style="font-size:14px;font-weight:500">${esc(a.k)} <span class="muted" style="font-size:11px">(${a.n})</span></div><div>${a.tags.map((t) => `<span class="badge">${esc(t)}</span>`).join('')}</div></div></div>`).join('')}</div>
-    <h2>최근 평가</h2><div class="list">${rows.slice(0, 10).map((r) => `<div class="row" style="align-items:flex-start"><span style="color:#FFB400">${'★'.repeat(r.overall)}</span><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500">${esc([r.floor, r.zone, r.row_no, r.seat_no].filter(Boolean).join(' '))}${r.show_title ? ` · <span class="muted">${esc(r.show_title)}</span>` : ''}</div>${r.comment ? `<div style="font-size:13px;margin-top:2px">${esc(r.comment)}</div>` : ''}<div class="muted" style="font-size:11px">${esc(r.nickname || '팬')} · ${ago(r.created_at)}</div></div></div>`).join('')}</div>`;
+    <h2>구역별 <small>점수 높은 순</small></h2><div class="list">${areas.map((a) => `<div class="row"><b style="width:44px;color:var(--red)">${a.o.toFixed(1)}</b><div style="flex:1"><div style="font-size:14px;font-weight:500">${esc(a.k)} <span class="muted" style="font-size:11px">(${a.n})</span></div><div>${a.tags.map((t) => `<span class="badge">${esc(t)}</span>`).join('')}</div><div class="muted" style="font-size:11px;margin-top:3px">🐾 다녀간 팬: ${esc(a.fans.slice(0, 4).join(', '))}${a.fans.length > 4 ? ` 외 ${a.fans.length - 4}명` : ''}</div></div></div>`).join('')}</div>
+    <h2>최근 평가</h2><div class="list">${rows.slice(0, 10).map((r) => `<div class="row" style="align-items:flex-start"><span style="color:#FFB400">${'★'.repeat(r.overall)}</span><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:500">${esc([r.floor, r.zone, r.row_no, r.seat_no].filter(Boolean).join(' '))}${r.show_title ? ` · <span class="muted">${esc(r.show_title)}</span>` : ''}</div>${r.comment ? `<div style="font-size:13px;margin-top:2px">${esc(r.comment)}</div>` : ''}<div class="muted" style="font-size:11px">${verBadge(r)} ${esc(seatNick(r))} · ${ago(r.created_at)}</div></div></div>`).join('')}</div>`;
 }
-function openSeatForm(d = {}) {
-  if (!session) { askLogin('좌석 평가를 남기려면 로그인이 필요해요. 평가 보기는 로그인 없이도 돼요.'); return; }
+const seatNick = (r) => (r.show_nick === false ? '익명 팬' : r.nickname || '팬');
+const verBadge = (r) => (r.verified_photo ? '<span class="badge red">📸 사진 인증</span>' : r.ticket_id ? '<span class="badge blue">🎫 관람 인증</span>' : '');
+let curTicket = null;
+// 좌석 평가는 내 관람 기록(티켓)에서만 시작
+function openSeatForm(t) {
+  if (!session) { askLogin('좌석 평가는 관람 기록을 인증한 팬만 남길 수 있어요. 평가 보기는 로그인 없이도 돼요.'); return; }
+  if (!t) return;
+  curTicket = t; $('#seatPick').innerHTML = '';
   $('#seatForm').style.display = 'block';
-  $('#sv_venue').value = d.venue || curVenue; $('#sv_show').value = d.show || '';
-  const m = (d.seat || '').match(/(\d+층|박스)?\s*([A-Z가-힣]+구역)?\s*([A-Z가-힣0-9]+열)?\s*(\d+번)?/);
+  $('#sv_ticket').innerHTML = `${t.photo_path ? '<span class="badge red">📸 사진 인증</span>' : '<span class="badge blue">🎫 관람 인증</span>'} <b>${esc(t.title)}</b> <span class="muted">${esc(t.show_date || '')}</span>${t.photo_path ? '' : '<div class="muted" style="font-size:11px;margin-top:4px">내 관람 기록에서 티켓 사진을 올리면 📸 사진 인증으로 바뀌어요</div>'}`;
+  $('#sv_venue').value = (t.venue || curVenue).replace(/\s*\(.*\)$/, ''); $('#sv_show').value = t.title || '';
+  ['#sv_zone', '#sv_row', '#sv_seat'].forEach((q) => ($(q).value = ''));
+  const m = (t.seat || '').match(/(\d+층|박스)?\s*([A-Z가-힣]+구역)?\s*([A-Z가-힣0-9]+열)?\s*(\d+번)?/);
   if (m) { if (m[1]) $('#sv_floor').value = m[1].includes('박스') ? '박스석' : m[1]; if (m[2]) $('#sv_zone').value = m[2]; if (m[3]) $('#sv_row').value = m[3]; if (m[4]) $('#sv_seat').value = m[4]; }
   starsInit(); $('#seatForm').scrollIntoView({ behavior: 'smooth' });
 }
-$('#seatWriteBtn').onclick = () => openSeatForm();
+$('#seatWriteBtn').onclick = async () => {
+  if (!session) return askLogin('좌석 평가는 관람 기록을 인증한 팬만 남길 수 있어요. 평가 보기는 로그인 없이도 돼요.');
+  const [{ data: tk }, { data: rv }] = await Promise.all([sb.from('ticat_tickets').select('*').order('show_date', { ascending: false }).limit(50), sb.from('ticat_seat_reviews').select('ticket_id').eq('user_id', session.user.id).not('ticket_id', 'is', null)]);
+  myTickets = tk || []; const rated = new Set((rv || []).map((r) => r.ticket_id));
+  const todo = myTickets.filter((t) => !rated.has(t.id)).sort((a, b) => (vkey(b.venue || '') === vkey(curVenue)) - (vkey(a.venue || '') === vkey(curVenue)));
+  $('#seatForm').style.display = 'none';
+  $('#seatPick').innerHTML = todo.length ? `<h2>어떤 관람의 좌석인가요?</h2><div class="list">${todo.map((t) => `<button class="row" data-pickticket="${t.id}" style="width:100%;border:0;border-bottom:1px solid var(--line);background:#fff;text-align:left;cursor:pointer"><span class="dot"></span><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:700">${esc(t.title)}</div><div class="muted" style="font-size:12px">${esc(t.show_date || '')} · ${esc(t.venue || '극장 미입력')}${t.seat ? ' · ' + esc(t.seat) : ''}</div></div>${t.photo_path ? '<span class="badge red">📸</span>' : ''}</button>`).join('')}</div><button class="btn ghost block" style="margin-top:8px" data-go="tickets">다른 관람 기록 등록하기</button>`
+    : `<div class="card" style="margin-top:12px"><b>먼저 관람 기록(티켓)을 등록해 주세요</b><p class="muted" style="margin:4px 0 10px">실제로 앉아 본 팬의 평가만 모으려고 해요. 티켓 사진까지 올리면 📸 사진 인증이 붙어요.</p><button class="btn" data-go="tickets">관람 기록 등록하기</button></div>`;
+  $('#seatPick').scrollIntoView({ behavior: 'smooth' });
+};
+$('#seatPick').addEventListener('click', (e) => { const b = e.target.closest('[data-pickticket]'); if (b) openSeatForm(myTickets.find((t) => t.id === b.dataset.pickticket)); });
 $('#seatForm').onsubmit = async (e) => {
   e.preventDefault();
   if (!score.overall) return toast('종합 별점을 골라 주세요');
   const comment = $('#sv_comment').value.trim(); if (!okText(comment)) return toast(RULE_MSG);
-  const row = { user_id: session.user.id, nickname: myNick(), venue: $('#sv_venue').value.trim(), floor: $('#sv_floor').value, zone: $('#sv_zone').value.trim() || null,
+  if (!curTicket) return toast('관람 기록을 먼저 골라 주세요');
+  const showNick = $('#sv_nick').checked;
+  const row = { user_id: session.user.id, ticket_id: curTicket.id, show_nick: showNick, nickname: showNick ? myNick() : '익명 팬', show_date: curTicket.show_date || null, venue: $('#sv_venue').value.trim(), floor: $('#sv_floor').value, zone: $('#sv_zone').value.trim() || null,
     row_no: $('#sv_row').value.trim() || null, seat_no: $('#sv_seat').value.trim() || null, overall: score.overall, view_score: score.view || null, sound_score: score.sound || null,
     comfort_score: score.comfort || null, tags: picked($('#seatTags')), comment: comment || null, show_title: $('#sv_show').value.trim() || null };
   const { error } = await sb.from('ticat_seat_reviews').insert(row);
-  if (error) return toast('저장하지 못했어요');
+  if (error) return toast(error.code === '23505' ? '이 관람은 이미 평가했어요' : /관람 기록/.test(error.message) ? '내 관람 기록에 있는 좌석만 평가할 수 있어요' : '저장하지 못했어요');
+  curTicket = null; $('#sv_nick').checked = true;
   toast('좌석 평가 고마워요!'); e.target.reset(); Object.keys(score).forEach((k) => (score[k] = 0)); chipGroup($('#seatTags'), SEAT_TAGS, []);
   $('#seatForm').style.display = 'none'; curVenue = row.venue; loadSeats();
 };
