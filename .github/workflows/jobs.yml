@@ -1,0 +1,26 @@
+name: TiCAT background jobs
+on:
+  schedule:
+    - cron: "7 18 * * *"    # KST 03:07 KOPIS 동기화
+    - cron: "23 * * * *"    # 매시 23분 캐스팅 레이더
+  workflow_dispatch:
+    inputs:
+      job:
+        description: sync | radar
+        default: sync
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call TiCAT server
+        env:
+          SERVER: ${{ secrets.TICAT_SERVER_URL }}
+          TOKEN: ${{ secrets.TICAT_JOB_TOKEN }}
+        run: |
+          JOB="${{ github.event.inputs.job }}"
+          if [ -z "$JOB" ]; then
+            if [ "${{ github.event.schedule }}" = "7 18 * * *" ]; then JOB=sync; else JOB=radar; fi
+          fi
+          # 무료 서버가 잠들어 있으면 먼저 깨운다
+          curl -s --max-time 90 "$SERVER/health" || true
+          curl -sf --max-time 600 -X POST -H "x-job-token: $TOKEN" "$SERVER/jobs/$JOB"

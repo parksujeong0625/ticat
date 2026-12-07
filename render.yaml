@@ -2,55 +2,23 @@ services:
   - type: web
     name: ticat-server
     runtime: node
+    plan: free
     rootDir: server
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /health
     envVars:
       - key: SUPABASE_URL
-        sync: false
+        value: https://lnuspkrozlfnvgcwyncs.supabase.co
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
       - key: ANTHROPIC_API_KEY
         sync: false
       - key: KOPIS_API_KEY
         sync: false
-      - key: VAPID_PUBLIC_KEY
-        sync: false
-      - key: VAPID_PRIVATE_KEY
-        sync: false
       - key: JOB_TOKEN
         generateValue: true
       - key: ALLOWED_ORIGINS
         value: https://parksujeong0625.github.io
-  - type: cron
-    name: ticat-kopis-sync
-    runtime: node
-    rootDir: server
-    schedule: "7 18,6 * * *"   # KST 03:07, 15:07
-    buildCommand: npm install
-    startCommand: npm run job:sync
-    envVars:
-      - fromGroup: ticat-secrets
-  - type: cron
-    name: ticat-cast-radar
-    runtime: node
-    rootDir: server
-    schedule: "23 * * * *"     # 매시 23분
-    buildCommand: npm install
-    startCommand: npm run job:radar
-    envVars:
-      - fromGroup: ticat-secrets
-envVarGroups:
-  - name: ticat-secrets
-    envVars:
-      - key: SUPABASE_URL
-        sync: false
-      - key: SUPABASE_SERVICE_ROLE_KEY
-        sync: false
-      - key: KOPIS_API_KEY
-        sync: false
-      - key: VAPID_PUBLIC_KEY
-        sync: false
-      - key: VAPID_PRIVATE_KEY
-        sync: false
+# 정기 작업(KOPIS 동기화·캐스팅 레이더)은 무료로 돌리기 위해
+# .github/workflows/jobs.yml 이 서버의 /jobs/sync, /jobs/radar 를 호출한다.
