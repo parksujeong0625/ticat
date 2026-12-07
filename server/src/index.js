@@ -4,6 +4,7 @@ import { db, userFromRequest } from './db.js';
 import { runAgent } from './agent.js';
 import { computeProfile } from './tools.js';
 import { syncKopis, castRadar } from './jobs.js';
+import { listMusicals } from './kopis.js';
 
 const app = express();
 const origins = (process.env.ALLOWED_ORIGINS || 'https://parksujeong0625.github.io').split(',');
@@ -81,6 +82,14 @@ app.post('/jobs/:name', async (req, res) => {
   const run = req.params.name === 'sync' ? syncKopis : req.params.name === 'radar' ? castRadar : null;
   if (!run) return res.status(404).end();
   try { res.json(await run()); } catch (e) { res.status(500).json({ error: String(e.message || e) }); }
+});
+
+// 진단: 키 값은 노출하지 않고 연결 상태만 보여준다
+app.get('/debug/status', async (_req, res) => {
+  const out = { jobs: running ? 'running' : 'idle', env: { supabase: !!process.env.SUPABASE_SERVICE_ROLE_KEY, anthropic: !!process.env.ANTHROPIC_API_KEY, kopis: !!process.env.KOPIS_API_KEY } };
+  try { const { count, error } = await db.from('ticat_performances').select('id', { count: 'exact', head: true }); out.db = error ? `error: ${error.message}` : `ok, ${count} shows`; } catch (e) { out.db = `error: ${e.message}`; }
+  try { const t = Date.now(); const rows = await listMusicals({ rows: 5 }); out.kopis = `ok, ${rows.length} rows, ${Date.now() - t}ms`; } catch (e) { out.kopis = `error: ${e.code || ''} ${e.message}`; }
+  res.json(out);
 });
 
 const port = process.env.PORT || 3000;

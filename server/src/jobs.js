@@ -16,6 +16,7 @@ export async function syncKopis({ windows = 4, maxDetails = 150, incremental = t
     const from = new Date(Date.now() + w * 31 * 864e5);
     for (let page = 1; page <= 10; page++) {
       const rows = await listMusicals({ from, page, afterdate });
+      console.log(`[sync] window ${w} page ${page}: ${rows.length}`);
       for (const r of rows) byId.set(r.id, r);
       await sleep(300);
       if (rows.length < 100) break;
@@ -40,7 +41,9 @@ export async function syncKopis({ windows = 4, maxDetails = 150, incremental = t
     const row = { ...r, ...(d || {}), updated_at: new Date().toISOString() };
     if (!k) inserted++;
     else if (d && d.cast_text && d.cast_text !== k.cast_text) castChanged++;
-    await db.from('ticat_performances').upsert(row);
+    const { error: upErr } = await db.from('ticat_performances').upsert(row);
+    if (upErr) throw Object.assign(new Error(`upsert 실패: ${upErr.message}`), { code: 'DB' });
+    if (fetched % 25 === 0) console.log(`[sync] details ${fetched}`);
   }
   return { listed: seen.length, fetched, inserted, castChanged };
 }
