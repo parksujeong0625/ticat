@@ -27,7 +27,21 @@ const auth = async (req, res, next) => {
   next();
 };
 
-app.get('/health', (_req, res) => res.json({ ok: true }));
+// 자동 정기 작업: 서버가 깨어날 때(/health 호출 포함) 필요하면 백그라운드로 실행.
+// 공연 DB가 비었거나 20시간 넘게 안 갱신됐으면 KOPIS 동기화, 50분마다 캐스팅 레이더.
+let running = false, lastRadar = 0;
+async function maybeRunJobs() {
+  if (running) return;
+  running = true;
+  try {
+    const { data } = await db.from('ticat_performances').select('updated_at').order('updated_at', { ascending: false }).limit(1);
+    const last = data?.[0]?.updated_at ? Date.parse(data[0].updated_at) : 0;
+    if (Date.now() - last > 20 * 3600e3) console.log('sync', JSON.stringify(await syncKopis({ incremental: last > 0, maxDetails: last > 0 ? 150 : 400 })));
+    if (Date.now() - lastRadar > 50 * 60e3) { lastRadar = Date.now(); console.log('radar', JSON.stringify(await castRadar())); }
+  } catch (e) { console.error('jobs', e); } finally { running = false; }
+}
+
+app.get('/health', (_req, res) => { res.json({ ok: true, jobs: running ? 'running' : 'idle' }); maybeRunJobs(); });
 
 // 대화형 Agent
 app.post('/api/chat', auth, async (req, res) => {
@@ -70,4 +84,4 @@ app.post('/jobs/:name', async (req, res) => {
 });
 
 const port = process.env.PORT || 3000;
-app.listen(port, () => console.log(`TiCAT server on :${port}`));
+app.listen(port, () => { console.log(`TiCAT server on :${port}`); setTimeout(maybeRunJobs, 5000); });
