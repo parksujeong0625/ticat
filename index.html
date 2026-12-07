@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TiCAT — 나의 뮤지컬 매니저</title>
+<meta property="og:title" content="TiCAT — 나의 뮤지컬 매니저">
+<meta property="og:description" content="내가 본 공연을 기억하고, 내 배우 티켓을 지켜보는 AI 매니저">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#F1F2F5}
+a{color:#EE3030;text-decoration:none}
+.screen{display:none;justify-content:center}
+.screen.on{display:flex}
+.screen>div{box-shadow:0 10px 40px rgba(22,24,31,.12)}
+@media (min-width:430px){body{padding:24px 0} .screen>div{border-radius:28px}}
+@media (max-width:429px){.screen>div{width:100vw!important;height:auto!important;min-height:100dvh}}
+.dots{display:flex;gap:8px;justify-content:center;padding:16px}
+.dots a{width:10px;height:10px;border-radius:5px;background:#D5D7DD}
+.dots a.on{background:#EE3030;width:24px}
+</style></head><body>
+<section id="main" class="screen"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; color: #16181F; font-family: 'Noto Sans KR', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+  <header style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 6px 12px">
+    <svg width="104" height="52" viewBox="0 0 120 60" role="img" aria-label="TiCAT"><g transform="rotate(-6 60 30)"><path d="M14 10H106A6 6 0 0 1 112 16V23A7 7 0 0 0 112 37V44A6 6 0 0 1 106 50H14A6 6 0 0 1 8 44V37A7 7 0 0 0 8 23V16A6 6 0 0 1 14 10Z" fill="#EE3030"/><text x="60" y="38" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="24" fill="#FFFFFF">TiCAT</text></g></svg>
+    <div style="display: flex; align-items: center; gap: 8px">
+      <button aria-label="알림" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #E6E7EB; background: #FFFFFF; display: flex; align-items: center; justify-content: center; position: relative">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16181F" stroke-width="1.8" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+        <span style="position: absolute; top: 10px; right: 11px; width: 7px; height: 7px; border-radius: 4px; background: #EE3030"></span>
+      </button>
+    </div>
+  </header>
+
+  <div style="margin: 4px 16px 0; height: 132px; border-radius: 20px; overflow: hidden; position: relative; background: #EE3030">
+    <svg width="170" height="132" viewBox="0 0 170 132" aria-hidden="true" style="position: absolute; right: 0; top: 0"><g transform="translate(40 18) rotate(14 60 30)"><path d="M14 10H106A6 6 0 0 1 112 16V23A7 7 0 0 0 112 37V44A6 6 0 0 1 106 50H14A6 6 0 0 1 8 44V37A7 7 0 0 0 8 23V16A6 6 0 0 1 14 10Z" fill="#FFEDEE"/><path d="M34 14V46" stroke="#F6A3A3" stroke-width="2" stroke-dasharray="3 3"/></g><g transform="translate(22 56) rotate(-8 60 30)"><path d="M14 10H106A6 6 0 0 1 112 16V23A7 7 0 0 0 112 37V44A6 6 0 0 1 106 50H14A6 6 0 0 1 8 44V37A7 7 0 0 0 8 23V16A6 6 0 0 1 14 10Z" fill="#FFFFFF"/><path d="M30 14V46" stroke="#F6A3A3" stroke-width="2" stroke-dasharray="3 3"/><text x="70" y="38" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="22" fill="#EE3030">TiCAT</text></g><circle cx="28" cy="34" r="3" fill="#FFFFFF" opacity="0.7"/><circle cx="150" cy="112" r="4" fill="#FFFFFF" opacity="0.5"/></svg>
+    <div style="position: relative; padding: 18px 18px; display: flex; flex-direction: column; gap: 6px; max-width: 190px">
+      <span style="font-size: 12px; font-weight: 500; color: #FFEDEE">티켓 14장을 읽었어요</span>
+      <h1 style="margin: 0; font-size: 21px; font-weight: 900; line-height: 1.3; color: #FFFFFF">오늘 챙길 공연이 2개 있어요</h1>
+    </div>
+  </div>
+
+  <div style="margin: 12px 16px 0; display: flex; border-radius: 16px; background: #FFEDEE; overflow: hidden">
+    <div style="width: 74px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-right: 2px dashed #F6A3A3; padding: 12px 0">
+      <span style="font-size: 11px; color: #5F6470">오픈까지</span>
+      <span style="font-family: Fredoka, sans-serif; font-size: 26px; font-weight: 700; color: #EE3030">D-1</span>
+    </div>
+    <div style="flex: 1; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 11px; font-weight: 700; color: #EE3030">캐스팅 레이더</span>
+      <span style="font-size: 15px; font-weight: 700; line-height: 1.4">김준수 출연 [작품명] 1차 오픈</span>
+      <span style="font-size: 12px; color: #5F6470">내일 14:00 · 30분 전에 다시 알려드려요</span>
+    </div>
+  </div>
+
+  <h2 style="margin: 16px 16px 8px; font-size: 16px; font-weight: 900">무엇을 도와드릴까요</h2>
+  <div style="padding: 0 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+    <a href="#reco" style="min-height: 54px; padding: 10px 14px; border-radius: 14px; background: #F7F7F9; display: flex; flex-direction: column; justify-content: space-between; color: #16181F"><span style="font-size: 14px; font-weight: 700">이번 주말 뭐 볼까?</span><span style="font-size: 11px; color: #5F6470">토·일 회차 3개</span></a>
+    <a href="#reco" style="min-height: 54px; padding: 10px 14px; border-radius: 14px; background: #F7F7F9; display: flex; flex-direction: column; justify-content: space-between; color: #16181F"><span style="font-size: 14px; font-weight: 700">내 취향 공연 추천</span><span style="font-size: 11px; color: #5F6470">아직 안 본 작품</span></a>
+    <a href="#reco" style="min-height: 54px; padding: 10px 14px; border-radius: 14px; background: #F7F7F9; display: flex; flex-direction: column; justify-content: space-between; color: #16181F"><span style="font-size: 14px; font-weight: 700">좋아하는 배우 티켓</span><span style="font-size: 11px; color: #5F6470">관람 5회 배우 기준</span></a>
+    <a href="#alert" style="min-height: 54px; padding: 10px 14px; border-radius: 14px; background: #F7F7F9; display: flex; flex-direction: column; justify-content: space-between; color: #16181F"><span style="font-size: 14px; font-weight: 700">취소표 감시</span><span style="font-size: 11px; color: #5F6470">좌석 조건 자동 입력</span></a>
+    <a href="#reco" style="min-height: 54px; padding: 10px 14px; border-radius: 14px; background: #F7F7F9; display: flex; flex-direction: column; justify-content: space-between; color: #16181F"><span style="font-size: 14px; font-weight: 700">이번 달 예산 짜기</span><span style="font-size: 11px; color: #5F6470">예산 안에서 2~3회</span></a>
+    <a href="#main" style="min-height: 54px; padding: 10px 14px; border-radius: 14px; background: #F7F7F9; display: flex; flex-direction: column; justify-content: space-between; color: #16181F"><span style="font-size: 14px; font-weight: 700">나의 관람 리포트</span><span style="font-size: 11px; color: #5F6470">배우·지출·극장</span></a>
+  </div>
+
+  <div style="margin: 16px 16px 8px; display: flex; justify-content: space-between; align-items: baseline">
+    <h2 style="margin: 0; font-size: 16px; font-weight: 900">감시 중</h2>
+    <span style="font-size: 12px; color: #5F6470">2건</span>
+  </div>
+  <div style="margin: 0 16px; border-radius: 14px; border: 1px solid #E6E7EB; display: flex; flex-direction: column">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-bottom: 1px solid #E6E7EB">
+      <span style="width: 8px; height: 8px; border-radius: 4px; background: #EE3030"></span>
+      <div style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 13px; font-weight: 500">12/19(토) 19:00 · VIP · 15만원 이하</span><span style="font-size: 11px; color: #5F6470">취소표 · 마지막 확인 3분 전</span></div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px; padding: 11px 14px">
+      <span style="width: 8px; height: 8px; border-radius: 4px; background: #2D8CFF"></span>
+      <div style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 13px; font-weight: 500">[배우명] 신규 캐스팅 · 오픈</span><span style="font-size: 11px; color: #5F6470">캐스팅 레이더 · 공지 확인 1시간 전</span></div>
+    </div>
+  </div>
+
+  <div style="margin-top: auto; padding: 10px 16px 8px; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #F1F2F5">
+    <label style="display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 6px 0 16px; border-radius: 24px; background: #F7F7F9">
+      <span style="position: absolute; width: 1px; height: 1px; overflow: hidden">티캣에게 말하기</span>
+      <input placeholder="티캣, 토요일 저녁 15만원 이하로 찾아줘" style="flex: 1; background: transparent; border: 0; color: #16181F; font-size: 13px; font-family: inherit; outline: none">
+      <button aria-label="보내기" style="width: 36px; height: 36px; border-radius: 18px; border: 0; background: #EE3030; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </label>
+    <nav style="display: flex; justify-content: space-around; font-size: 11px; color: #9A9EA8">
+      <span>홈</span><span>내 티켓</span><span style="color: #EE3030; font-weight: 700">TiCAT</span><span>커뮤니티</span><span>MY</span>
+    </nav>
+  </div>
+</div></section>
+<section id="reco" class="screen"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; color: #16181F; font-family: 'Noto Sans KR', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+  <header style="display: flex; align-items: center; gap: 8px; padding: 18px 16px 10px">
+    <a href="#main" aria-label="뒤로" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16181F" stroke-width="1.8" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <span style="font-size: 15px; font-weight: 700">TiCAT</span>
+  </header>
+
+  <div style="padding: 0 20px 12px; display: flex; flex-direction: column; gap: 10px">
+    <div style="align-self: flex-end; max-width: 260px; padding: 10px 14px; border-radius: 16px 16px 4px 16px; background: #FFEDEE; font-size: 14px">이번 주말 뭐 볼까?</div>
+    <div style="display: flex; gap: 10px; align-items: flex-start">
+      <svg width="44" height="24" viewBox="8 6 104 48" aria-hidden="true" style="flex-shrink: 0"><g transform="rotate(-6 60 30)"><path d="M14 10H106A6 6 0 0 1 112 16V23A7 7 0 0 0 112 37V44A6 6 0 0 1 106 50H14A6 6 0 0 1 8 44V37A7 7 0 0 0 8 23V16A6 6 0 0 1 14 10Z" fill="#EE3030"/><text x="60" y="38" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="24" fill="#FFFFFF">TiCAT</text></g></svg>
+      <p style="margin: 0; font-size: 14px; line-height: 1.6">토요일 저녁, 평소 앉으시던 1층 중앙 기준으로 골랐어요. 아직 안 본 조합을 앞에 뒀어요.</p>
+    </div>
+    <div style="display: flex; gap: 6px; padding-left: 44px">
+      <span style="padding: 6px 12px; border-radius: 16px; background: #16181F; border: 1px solid #16181F; color: #FFFFFF; font-size: 12px">12/12 토</span>
+      <span style="padding: 6px 12px; border-radius: 16px; border: 1px solid #E6E7EB; color: #5F6470; font-size: 12px">12/13 일</span>
+      <span style="padding: 6px 12px; border-radius: 16px; border: 1px solid #E6E7EB; color: #5F6470; font-size: 12px">예산 설정</span>
+    </div>
+  </div>
+
+  <div style="flex: 1; padding: 4px 16px; display: flex; flex-direction: column; gap: 12px">
+
+    <div style="display: flex; border-radius: 14px; border: 1px solid #EE3030; background: #F7F7F9; overflow: hidden">
+      <div style="width: 84px; background: #F1F2F5; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #9A9EA8; border-right: 1.5px dashed #F6A3A3">[포스터]</div>
+      <div style="flex: 1; padding: 12px 14px; display: flex; flex-direction: column; gap: 5px">
+        <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 11px; color: #EE3030; letter-spacing: 1px">적합도 매우 높음</span><span style="font-size: 11px; color: #EE3030">VIP 잔여 적음</span></div>
+        <span style="font-size: 16px; font-weight: 700">[작품명 A]</span>
+        <span style="font-size: 12px; color: #16181F">토 19:00 · 김준수 / [배우명]</span>
+        <span style="font-size: 12px; color: #5F6470; line-height: 1.5">이 배우 6번째 관람, 이 조합은 처음이에요</span>
+        <div style="display: flex; gap: 6px; margin-top: 4px">
+          <a href="#alert" style="flex: 1; height: 36px; border-radius: 18px; background: #EE3030; color: #FFFFFF; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">예매하러 가기</a>
+          <a href="#alert" style="flex: 1; height: 36px; border-radius: 10px; border: 1px solid #E6E7EB; color: #16181F; font-size: 13px; display: flex; align-items: center; justify-content: center">취소표 감시</a>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; border-radius: 14px; border: 1px solid #E6E7EB; background: #F7F7F9; overflow: hidden">
+      <div style="width: 84px; background: #F1F2F5; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #9A9EA8; border-right: 1.5px dashed #F6A3A3">[포스터]</div>
+      <div style="flex: 1; padding: 12px 14px; display: flex; flex-direction: column; gap: 5px">
+        <span style="font-size: 11px; color: #EE3030; letter-spacing: 1px">적합도 높음</span>
+        <span style="font-size: 16px; font-weight: 700">[작품명 B]</span>
+        <span style="font-size: 12px; color: #16181F">토 18:30 · [배우명] / [배우명]</span>
+        <span style="font-size: 12px; color: #5F6470; line-height: 1.5">세 번 보신 [작품명]과 같은 창작진</span>
+      </div>
+    </div>
+
+    <div style="display: flex; border-radius: 14px; border: 1px solid #E6E7EB; background: #F7F7F9; overflow: hidden">
+      <div style="width: 84px; background: #F1F2F5; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #9A9EA8; border-right: 1.5px dashed #F6A3A3">[포스터]</div>
+      <div style="flex: 1; padding: 12px 14px; display: flex; flex-direction: column; gap: 5px">
+        <span style="font-size: 11px; color: #EE3030; letter-spacing: 1px">새로운 발견</span>
+        <span style="font-size: 16px; font-weight: 700">[작품명 C]</span>
+        <span style="font-size: 12px; color: #16181F">토 19:30 · 중극장 · R석 [가격]</span>
+        <span style="font-size: 12px; color: #5F6470; line-height: 1.5">신작, 선호 가격대 안</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="padding: 10px 16px 16px">
+    <label style="display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 6px 0 16px; border-radius: 24px; background: #F7F7F9; border: 1px solid #E6E7EB">
+      <span style="position: absolute; width: 1px; height: 1px; overflow: hidden">티캣에게 말하기</span>
+      <input placeholder="좀 더 가벼운 작품으로" style="flex: 1; background: transparent; border: 0; color: #16181F; font-size: 13px; font-family: inherit; outline: none">
+      <button aria-label="보내기" style="width: 36px; height: 36px; border-radius: 18px; border: 0; background: #EE3030; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </label>
+  </div>
+</div></section>
+<section id="alert" class="screen"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; color: #16181F; font-family: 'Noto Sans KR', sans-serif; display: flex; flex-direction: column; overflow: hidden; padding: 20px 16px 20px">
+
+  <p style="margin: 0 0 8px 4px; font-size: 11px; letter-spacing: 1px; color: #5F6470">푸시 알림</p>
+  <div style="display: flex; gap: 12px; padding: 14px; border-radius: 18px; background: #F7F7F9; border: 1px solid #E6E7EB">
+    <svg width="44" height="24" viewBox="8 6 104 48" aria-hidden="true" style="flex-shrink: 0"><g transform="rotate(-6 60 30)"><path d="M14 10H106A6 6 0 0 1 112 16V23A7 7 0 0 0 112 37V44A6 6 0 0 1 106 50H14A6 6 0 0 1 8 44V37A7 7 0 0 0 8 23V16A6 6 0 0 1 14 10Z" fill="#EE3030"/><text x="60" y="38" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="24" fill="#FFFFFF">TiCAT</text></g></svg>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 3px">
+      <div style="display: flex; justify-content: space-between"><span style="font-size: 12px; font-weight: 700">TiCAT</span><span style="font-size: 11px; color: #5F6470">지금</span></div>
+      <span style="font-size: 13px; line-height: 1.5">12/19(토) 19:00 김준수 회차, VIP 1층 1석 146,000원 나왔어요</span>
+    </div>
+  </div>
+
+  <div style="height: 1px; background: #E6E7EB; margin: 22px 0"></div>
+
+  <h1 style="margin: 0 0 4px; font-weight: 900; font-size: 22px">조건에 맞는 자리가<br>나왔어요</h1>
+  <p style="margin: 0 0 16px; font-size: 12px; color: #5F6470">예매처 기준 2분 전 확인 · 먼저 예매되면 사라질 수 있어요</p>
+
+  <div style="border-radius: 16px; border: 1px solid #EE3030; background: #F7F7F9; overflow: hidden">
+    <div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 11px; color: #EE3030; letter-spacing: 1px">[작품명 A] · [극장명]</span>
+      <span style="font-size: 20px; font-weight: 700">12월 19일 토요일 19:00</span>
+      <span style="font-size: 13px; color: #16181F">김준수 / [배우명] / [배우명]</span>
+    </div>
+    <div style="height: 0; border-top: 1.5px dashed #F6A3A3; margin: 0 12px"></div>
+    <div style="padding: 14px 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; color: #5F6470">등급</span><span style="font-size: 15px; font-weight: 700">VIP</span></div>
+      <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; color: #5F6470">좌석</span><span style="font-size: 15px; font-weight: 700">1층 B열</span></div>
+      <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; color: #5F6470">가격</span><span style="font-size: 15px; font-weight: 700; color: #EE3030">146,000원</span></div>
+    </div>
+  </div>
+
+  <div style="margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: #F7F7F9; border: 1px solid #E6E7EB; display: flex; flex-direction: column; gap: 4px">
+    <span style="font-size: 12px; color: #5F6470">내 감시 조건</span>
+    <span style="font-size: 13px">토 19:00 · 김준수 · VIP · 15만원 이하 · 1매</span>
+    <span style="font-size: 12px; color: #EE3030">평소 앉으시던 1층 중앙 구역이에요</span>
+  </div>
+
+  <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+    <a href="#approve" style="height: 54px; border-radius: 28px; background: #EE3030; color: #FFFFFF; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px">예매처에서 바로 잡기<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+    <div style="display: flex; gap: 10px">
+      <button style="flex: 1; height: 46px; border-radius: 12px; border: 1px solid #E6E7EB; background: transparent; color: #16181F; font-size: 14px; font-family: inherit">계속 감시</button>
+      <button style="flex: 1; height: 46px; border-radius: 12px; border: 1px solid #E6E7EB; background: transparent; color: #5F6470; font-size: 14px; font-family: inherit">이제 그만</button>
+    </div>
+    <p style="margin: 2px 0 0; text-align: center; font-size: 11px; color: #9A9EA8">결제는 예매처에서 직접 진행돼요</p>
+  </div>
+</div></section>
+<section id="approve" class="screen"><div style="width: 390px; height: 844px; box-sizing: border-box; background: #7E828C; color: #16181F; font-family: 'Noto Sans KR', sans-serif; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden">
+
+  <div style="padding: 24px 20px; opacity: 0.35; display: flex; flex-direction: column; gap: 10px">
+    <div style="height: 22px; width: 160px; border-radius: 6px; background: #F1F2F5"></div>
+    <div style="height: 96px; border-radius: 14px; background: #F1F2F5"></div>
+  </div>
+
+  <section aria-label="예매 승인" style="border-radius: 24px 24px 0 0; background: #FFFFFF; border-top: 1px solid #EE3030; padding: 12px 20px 24px; display: flex; flex-direction: column; gap: 14px">
+    <div style="align-self: center; width: 40px; height: 4px; border-radius: 2px; background: #E6E7EB"></div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <span style="font-size: 11px; letter-spacing: 1px; color: #EE3030">PHASE 4 · 제휴 좌석</span>
+      <span style="padding: 4px 10px; border-radius: 12px; background: #FFEDEE; color: #C81E1E; font-size: 12px; font-weight: 500">좌석 홀드 04:32</span>
+    </div>
+
+    <h1 style="margin: 0; font-weight: 900; font-size: 22px">이대로 예매할까요?</h1>
+
+    <div style="border-radius: 14px; border: 1px solid #E6E7EB; background: #F7F7F9; display: flex; flex-direction: column">
+      <div style="display: flex; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid #E6E7EB"><span style="font-size: 13px; color: #5F6470">공연</span><span style="font-size: 13px; font-weight: 500">[작품명 A] · 12/19(토) 19:00</span></div>
+      <div style="display: flex; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid #E6E7EB"><span style="font-size: 13px; color: #5F6470">캐스트</span><span style="font-size: 13px; font-weight: 500">김준수 / [배우명]</span></div>
+      <div style="display: flex; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid #E6E7EB"><span style="font-size: 13px; color: #5F6470">좌석</span><span style="font-size: 13px; font-weight: 500">VIP · 1층 B열 7번 · 1매</span></div>
+      <div style="display: flex; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid #E6E7EB"><span style="font-size: 13px; color: #5F6470">결제수단</span><span style="font-size: 13px; font-weight: 500">카드 ···· [끝 4자리]</span></div>
+      <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 14px"><span style="font-size: 13px; color: #5F6470">총 결제금액</span><span style="font-size: 22px; font-weight: 700; color: #EE3030">146,000원</span></div>
+    </div>
+
+    <div style="padding: 10px 12px; border-radius: 10px; border: 1px solid #F6A3A3; font-size: 12px; line-height: 1.6; color: #16181F">캐스팅은 제작사 사정으로 바뀔 수 있어요. 취소 수수료: [예매처 규정 요약]</div>
+
+    <button style="height: 56px; border-radius: 28px; border: 0; background: #EE3030; color: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 700; display: flex; align-items: center; padding: 4px; gap: 12px">
+      <span style="width: 48px; height: 48px; border-radius: 24px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EE3030" stroke-width="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+      <span style="flex: 1; text-align: center; padding-right: 52px">밀어서 승인 · Face ID</span>
+    </button>
+    <a href="#alert" style="align-self: center; padding: 10px 16px; font-size: 14px; color: #5F6470">안 할래요</a>
+  </section>
+</div></section>
+<nav class="dots" aria-label="화면 이동"><a href="#main" aria-label="홈"></a><a href="#reco" aria-label="추천"></a><a href="#alert" aria-label="알림"></a><a href="#approve" aria-label="승인"></a></nav>
+<script>
+function go(){var h=(location.hash||'#main').slice(1);document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('on',s.id===h)});document.querySelectorAll('.dots a').forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+h)});window.scrollTo(0,0)}
+addEventListener('hashchange',go);go();
+</script>
+</body></html>
