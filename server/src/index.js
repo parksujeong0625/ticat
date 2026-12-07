@@ -46,8 +46,13 @@ app.get('/health', (_req, res) => { res.json({ ok: true, jobs: running ? 'runnin
 
 // 대화형 Agent
 app.post('/api/chat', auth, async (req, res) => {
-  const messages = Array.isArray(req.body?.messages) ? req.body.messages : null;
+  const messages = Array.isArray(req.body?.messages) ? req.body.messages.filter((m) => m && typeof m.content === 'string' && ['user', 'assistant'].includes(m.role)).map((m) => ({ role: m.role, content: m.content.slice(0, 1500) })) : null;
   if (!messages?.length) return res.status(400).json({ error: 'messages 필요' });
+  // 베타 비용 보호: 1인당 하루(한국 시간) 대화 횟수 제한
+  const LIMIT = +process.env.DAILY_CHAT_LIMIT || 40;
+  const kstMidnight = new Date(Math.floor((Date.now() + 9 * 3600e3) / 864e5) * 864e5 - 9 * 3600e3).toISOString();
+  const { count } = await db.from('ticat_agent_logs').select('id', { count: 'exact', head: true }).eq('user_id', req.user.id).gte('created_at', kstMidnight);
+  if ((count || 0) >= LIMIT) return res.json({ text: `베타 기간이라 하루 대화는 ${LIMIT}번까지예요. 내일 다시 이야기해요! 홈 추천과 감시는 계속 작동해요.`, steps: [], status: 'limited' });
   try {
     res.json(await runAgent({ userId: req.user.id, messages }));
   } catch (e) {
