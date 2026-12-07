@@ -255,11 +255,11 @@ const toast = (t) => { const el = $('#toast'); el.textContent = t; el.classList.
 
 // TiCAT.ai 고양이 로고: 귀가 달린 빨간 티켓
 function catLogo(size = 40, inv = false) {
-  const body = inv ? '#FFFFFF' : '#EE3030', line = inv ? '#F6A3A3' : '#FFEDEE', eye = inv ? '#EE3030' : '#FFFFFF';
+  const body = inv ? '#FFFFFF' : '#EE3030', line = inv ? '#F6A3A3' : '#FFEDEE', eye = '#FFFFFF', eyeLine = inv ? ' stroke="#16181F" stroke-width="1.1"' : '';
   return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" role="img" aria-label="TiCAT 고양이 로고">
     <path d="M12 6l9 12h22l9-12v16a5 5 0 0 0 0 10v20a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5V32a5 5 0 0 0 0-10z" fill="${body}"/>
     <path d="M12 41h40" stroke="${line}" stroke-width="2" stroke-dasharray="3 3"/>
-    <ellipse cx="24" cy="29" rx="3.6" ry="4.4" fill="${eye}"/><ellipse cx="40" cy="29" rx="3.6" ry="4.4" fill="${eye}"/>
+    <ellipse cx="24" cy="29" rx="3.6" ry="4.4" fill="${eye}"${eyeLine}/><ellipse cx="40" cy="29" rx="3.6" ry="4.4" fill="${eye}"${eyeLine}/>
     <circle cx="25" cy="30" r="1.8" fill="#16181F"/><circle cx="41" cy="30" r="1.8" fill="#16181F"/>
     <path d="M30 35.5h4l-2 2.2z" fill="${line}"/>
     <path d="M18 35l-6-1M18 37.5l-6 1M46 35l6-1M46 37.5l6 1" stroke="${line}" stroke-width="1.4" stroke-linecap="round"/>
