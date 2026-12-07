@@ -23,7 +23,10 @@ const system = () => `당신은 TiCAT, 사용자의 개인 뮤지컬 매니저�
 - 결제·예매 대행은 아직 지원하지 않는다. 예매처 링크까지만 안내한다.
 - 배우 사생활·루머는 다루지 않는다.`;
 
-export async function runAgent({ userId, messages }) {
+const GUEST_TOOLS = ['search_performance'];
+const GUEST_NOTE = `\n지금 사용자는 로그인하지 않고 둘러보는 중이다. 관람 기록·취향·감시 도구는 쓸 수 없고 search_performance만 쓸 수 있다. 공연 검색 질문에는 성실히 답하고, 개인화 추천·감시·통계가 필요한 질문이면 답할 수 있는 만큼 답한 뒤 "카카오로 로그인하면 내 취향에 맞춰 골라 드릴게요"라고 한 줄만 덧붙인다. 로그인을 반복해서 조르지 않는다.`;
+
+export async function runAgent({ userId, messages, guest = false }) {
   const trace = randomUUID();
   const t0 = Date.now();
   const steps = [];
@@ -33,7 +36,7 @@ export async function runAgent({ userId, messages }) {
   let text = '';
 
   for (let turn = 0; turn < MAX_TURNS; turn++) {
-    const res = await client.messages.create({ model: MODEL, max_tokens: 1200, system: system(), tools: toolSchemas, messages: convo });
+    const res = await client.messages.create({ model: MODEL, max_tokens: guest ? 700 : 1200, system: guest ? system() + GUEST_NOTE : system(), tools: guest ? toolSchemas.filter((t) => GUEST_TOOLS.includes(t.name)) : toolSchemas, messages: convo });
     usage.input += res.usage?.input_tokens || 0;
     usage.output += res.usage?.output_tokens || 0;
     const calls = res.content.filter((c) => c.type === 'tool_use');
@@ -48,6 +51,7 @@ export async function runAgent({ userId, messages }) {
       const st = Date.now();
       try {
         if (!tool) throw Object.assign(new Error('unknown tool'), { code: 'NOT_FOUND' });
+        if (guest && !GUEST_TOOLS.includes(c.name)) throw Object.assign(new Error('로그인 필요'), { code: 'LOGIN_REQUIRED' });
         if (tool.grade === 'A' || tool.grade === 'M') throw Object.assign(new Error('승인 필요'), { code: 'APPROVAL_REQUIRED' });
         // 루프 방지: 같은 도구·같은 인자 연속 호출 금지
         const prev = steps.at(-1);

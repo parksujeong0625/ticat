@@ -61,6 +61,23 @@ app.post('/api/chat', auth, async (req, res) => {
   }
 });
 
+// 둘러보기 대화: 로그인 없이 IP당 하루 3번, 공연 검색만
+const guestHits = new Map();
+app.post('/api/guest-chat', async (req, res) => {
+  const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  const key = `${day}:${ip}`;
+  const used = guestHits.get(key) || 0;
+  const LIMIT = +process.env.GUEST_CHAT_LIMIT || 3;
+  if (used >= LIMIT) return res.json({ text: '둘러보기 대화는 하루 3번까지예요. 카카오로 로그인하면 계속 이야기할 수 있고, 내 취향에 맞춘 추천도 해 드려요.', steps: [], status: 'guest_limited', remaining: 0 });
+  const messages = Array.isArray(req.body?.messages) ? req.body.messages.filter((m) => m && typeof m.content === 'string' && ['user', 'assistant'].includes(m.role)).slice(-6).map((m) => ({ role: m.role, content: m.content.slice(0, 600) })) : null;
+  if (!messages?.length) return res.status(400).json({ error: 'messages 필요' });
+  guestHits.set(key, used + 1);
+  if (guestHits.size > 5000) guestHits.clear();
+  try { res.json({ ...(await runAgent({ userId: null, messages, guest: true })), remaining: LIMIT - used - 1 }); }
+  catch (e) { console.error('guest-chat', e); res.status(502).json({ error: '지금 답을 만들지 못했어요' }); }
+});
+
 // 홈 화면 데이터: 프로필 + 감시 + 최근 알림
 app.get('/api/home', auth, async (req, res) => {
   const uid = req.user.id;
