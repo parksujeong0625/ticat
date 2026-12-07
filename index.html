@@ -395,6 +395,14 @@ $('#searchForm').onsubmit = async (e) => {
 };
 
 // 대화
+// 티캣 답변의 굵은 글씨·링크·목록만 안전하게 표시 (그 외 HTML은 모두 이스케이프)
+function md(t) {
+  return esc(t)
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_m, a, u) => `<a href="${u}" target="_blank" rel="noopener">${a}</a>`)
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/^#{1,4}\s*(.+)$/gm, '<b>$1</b>')
+    .replace(/^\s*[-*]\s+/gm, '· ');
+}
 function addMsg(who, text, wait) { const d = document.createElement('div'); d.className = `msg ${who}${wait ? ' wait' : ''}`; d.textContent = text; $('#msgs').appendChild(d); $('#scroll').scrollTop = 1e9; return d; }
 let busy = false;
 async function send(text) {
@@ -405,7 +413,7 @@ async function send(text) {
   try {
     const r = session ? await api('/api/chat', { method: 'POST', body: JSON.stringify({ messages: chat }) })
       : await fetch(API + '/api/guest-chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: chat }) }).then((x) => { if (!x.ok) throw new Error(x.status); return x.json(); });
-    w.classList.remove('wait'); w.textContent = r.text; chat.push({ role: 'assistant', content: r.text });
+    w.classList.remove('wait'); w.innerHTML = md(r.text); chat.push({ role: 'assistant', content: r.text });
     if (!session && r.remaining !== undefined) { const n = addMsg('bot', r.remaining > 0 ? `둘러보기 질문 ${r.remaining}번 남았어요. 로그인하면 제한 없이 내 취향으로 골라 드려요.` : '오늘 둘러보기 질문을 다 썼어요.', true); const b = document.createElement('a'); b.href = '#'; b.dataset.login = '로그인하면 계속 대화하고, 내 취향 추천과 감시까지 쓸 수 있어요.'; b.textContent = ' 카카오로 계속하기 →'; n.appendChild(b); }
     if (r.steps?.some((s) => s.tool === 'create_watch' && s.ok)) loadHome();
   } catch (e) { w.textContent = '지금은 답을 못 했어요. 잠시 후 다시 말씀해 주세요.'; chat.pop(); }
