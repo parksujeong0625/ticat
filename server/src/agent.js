@@ -67,7 +67,7 @@ export async function runAgent({ userId, messages }) {
   }
 
   const latency = Date.now() - t0;
-  db.from('agent_logs').insert({
+  db.from('ticat_agent_logs').insert({
     trace_id: trace, user_id: userId, input: JSON.stringify(messages.at(-1)?.content).slice(0, 2000),
     steps, output: text.slice(0, 4000), input_tokens: usage.input, output_tokens: usage.output, latency_ms: latency, status,
   }).then(() => {}, () => {});

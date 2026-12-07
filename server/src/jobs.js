@@ -23,14 +23,14 @@ export async function syncKopis({ windows = 4, maxDetails = 150, incremental = t
   }
   const seen = [...byId.values()];
   if (!seen.length) return { listed: 0, fetched: 0, inserted: 0, castChanged: 0 };
-  const { data: existing } = await db.from('performances').select('id,cast_text').in('id', seen.map((r) => r.id));
+  const { data: existing } = await db.from('ticat_performances').select('id,cast_text').in('id', seen.map((r) => r.id));
   const known = new Map((existing || []).map((r) => [r.id, r]));
   let fetched = 0, inserted = 0, castChanged = 0;
   for (const r of seen) {
     const k = known.get(r.id);
     if (k && k.cast_text && fetched >= maxDetails / 2) {
       // 이미 상세가 있는 공연은 목록 필드만 갱신
-      await db.from('performances').update({ state: r.state, end_date: r.end_date, updated_at: new Date().toISOString() }).eq('id', r.id);
+      await db.from('ticat_performances').update({ state: r.state, end_date: r.end_date, updated_at: new Date().toISOString() }).eq('id', r.id);
       continue;
     }
     if (fetched >= maxDetails) break;
@@ -40,19 +40,19 @@ export async function syncKopis({ windows = 4, maxDetails = 150, incremental = t
     const row = { ...r, ...(d || {}), updated_at: new Date().toISOString() };
     if (!k) inserted++;
     else if (d && d.cast_text && d.cast_text !== k.cast_text) castChanged++;
-    await db.from('performances').upsert(row);
+    await db.from('ticat_performances').upsert(row);
   }
   return { listed: seen.length, fetched, inserted, castChanged };
 }
 
 export async function castRadar() {
-  const { data: watches } = await db.from('watches').select('*').eq('type', 'actor').eq('active', true);
+  const { data: watches } = await db.from('ticat_watches').select('*').eq('type', 'actor').eq('active', true);
   let sent = 0;
   for (const w of watches || []) {
     const actor = w.target?.actor;
     if (!actor) continue;
     const since = w.last_checked_at || w.created_at;
-    const { data: shows } = await db.from('performances').select('id,title,venue,start_date,end_date,cast_text,updated_at')
+    const { data: shows } = await db.from('ticat_performances').select('id,title,venue,start_date,end_date,cast_text,updated_at')
       .ilike('cast_text', `%${actor}%`).gte('end_date', new Date().toISOString().slice(0, 10)).gt('updated_at', since).limit(20);
     for (const p of shows || []) {
       const r = await notify({
@@ -64,7 +64,7 @@ export async function castRadar() {
       });
       if (!r.duplicate) sent++;
     }
-    await db.from('watches').update({ last_checked_at: new Date().toISOString() }).eq('id', w.id);
+    await db.from('ticat_watches').update({ last_checked_at: new Date().toISOString() }).eq('id', w.id);
   }
   return { watches: watches?.length || 0, sent };
 }

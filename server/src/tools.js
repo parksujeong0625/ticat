@@ -6,7 +6,7 @@ const plusDays = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 
 const WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
 
 async function myTickets(userId) {
-  const { data, error } = await db.from('tickets').select('*').eq('user_id', userId).order('show_date', { ascending: false });
+  const { data, error } = await db.from('ticat_tickets').select('*').eq('user_id', userId).order('show_date', { ascending: false });
   if (error) throw error;
   return data || [];
 }
@@ -107,14 +107,14 @@ export const TOOLS = [
       },
     },
     run: async ({ query, actor, from = today(), to = plusDays(60) }) => {
-      let q = db.from('performances').select('id,title,venue,start_date,end_date,cast_text,price_text,poster,state').lte('start_date', to).gte('end_date', from).limit(30);
+      let q = db.from('ticat_performances').select('id,title,venue,start_date,end_date,cast_text,price_text,poster,state').lte('start_date', to).gte('end_date', from).limit(30);
       if (query) q = q.ilike('title', `%${query}%`);
       if (actor) q = q.ilike('cast_text', `%${actor}%`);
       const { data, error } = await q;
       if (error) throw error;
       let sessions = [];
       if (actor && data?.length) {
-        const { data: cs } = await db.from('cast_schedule').select('performance_id,show_date,show_time,cast').in('performance_id', data.map((d) => d.id)).gte('show_date', from).lte('show_date', to).contains('cast', [actor]).limit(50);
+        const { data: cs } = await db.from('ticat_cast_schedule').select('performance_id,show_date,show_time,cast').in('performance_id', data.map((d) => d.id)).gte('show_date', from).lte('show_date', to).contains('cast', [actor]).limit(50);
         sessions = cs || [];
       }
       return { performances: data || [], sessions, note: sessions.length ? undefined : '회차별 캐스팅 정보가 아직 없는 공연은 기간 단위로만 보여준다' };
@@ -134,7 +134,7 @@ export const TOOLS = [
     },
     run: async ({ from = today(), to = plusDays(30), k = 3, exclude_seen = true }, ctx) => {
       const [profile, tickets] = await Promise.all([computeProfile(ctx.userId), myTickets(ctx.userId)]);
-      const { data } = await db.from('performances').select('id,title,venue,start_date,end_date,cast_text,price_text,poster').lte('start_date', to).gte('end_date', from).limit(300);
+      const { data } = await db.from('ticat_performances').select('id,title,venue,start_date,end_date,cast_text,price_text,poster').lte('start_date', to).gte('end_date', from).limit(300);
       const seen = new Set(tickets.map((t) => t.title));
       const scored = (data || []).map((p) => {
         const reasons = [];
@@ -166,9 +166,9 @@ export const TOOLS = [
     run: async ({ type, actor, performance_id, title }, ctx) => {
       const target = type === 'actor' ? { actor } : { performance_id, title };
       if (type === 'actor' && !actor) throw Object.assign(new Error('배우 이름이 필요해요'), { code: 'BAD_ARGS' });
-      const { data: existing } = await db.from('watches').select('id').eq('user_id', ctx.userId).eq('type', type).eq('active', true).contains('target', target).maybeSingle();
+      const { data: existing } = await db.from('ticat_watches').select('id').eq('user_id', ctx.userId).eq('type', type).eq('active', true).contains('target', target).maybeSingle();
       if (existing) return { watch_id: existing.id, created: false };
-      const { data, error } = await db.from('watches').insert({ user_id: ctx.userId, type, target, last_checked_at: new Date().toISOString() }).select('id').single();
+      const { data, error } = await db.from('ticat_watches').insert({ user_id: ctx.userId, type, target, last_checked_at: new Date().toISOString() }).select('id').single();
       if (error) throw error;
       return { watch_id: data.id, created: true };
     },
@@ -179,7 +179,7 @@ export const TOOLS = [
     description: '사용자의 진행 중인 감시 목록과 마지막 확인 시각을 돌려준다.',
     input_schema: { type: 'object', properties: {} },
     run: async (_a, ctx) => {
-      const { data } = await db.from('watches').select('id,type,target,last_checked_at,created_at').eq('user_id', ctx.userId).eq('active', true).order('created_at', { ascending: false });
+      const { data } = await db.from('ticat_watches').select('id,type,target,last_checked_at,created_at').eq('user_id', ctx.userId).eq('active', true).order('created_at', { ascending: false });
       return { watches: data || [] };
     },
   },

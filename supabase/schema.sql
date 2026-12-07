@@ -1,9 +1,10 @@
 -- TiCAT v0 schema. Supabase SQL Editor에서 한 번 실행.
+-- casty-stage 프로젝트와 같은 DB·로그인을 쓰므로 모든 테이블에 ticat_ 접두어를 붙인다.
 
 create extension if not exists pgcrypto;
 
 -- 사용자 프로필 (auth.users 1:1)
-create table if not exists profiles (
+create table if not exists ticat_profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   nickname text,
   monthly_budget int,
@@ -12,7 +13,7 @@ create table if not exists profiles (
 );
 
 -- 사용자가 등록한 실관람 티켓
-create table if not exists tickets (
+create table if not exists ticat_tickets (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
   performance_id text,                 -- KOPIS mt20id (알면)
@@ -27,10 +28,10 @@ create table if not exists tickets (
   source text default 'manual',        -- manual | ocr | casty
   created_at timestamptz default now()
 );
-create index if not exists tickets_user_idx on tickets(user_id, show_date desc);
+create index if not exists ticat_tickets_user_idx on ticat_tickets(user_id, show_date desc);
 
 -- 공연 DB (KOPIS 동기화 + 운영자 보정)
-create table if not exists performances (
+create table if not exists ticat_performances (
   id text primary key,                 -- KOPIS mt20id
   title text not null,
   genre text,
@@ -45,12 +46,12 @@ create table if not exists performances (
   first_seen_at timestamptz default now(),
   updated_at timestamptz default now()
 );
-create index if not exists performances_dates_idx on performances(start_date, end_date);
+create index if not exists ticat_performances_dates_idx on ticat_performances(start_date, end_date);
 
 -- 회차별 캐스팅 (운영자 입력, 이후 자동화)
-create table if not exists cast_schedule (
+create table if not exists ticat_cast_schedule (
   id uuid primary key default gen_random_uuid(),
-  performance_id text references performances(id) on delete cascade,
+  performance_id text references ticat_performances(id) on delete cascade,
   show_date date not null,
   show_time text not null,
   "cast" text[] not null,
@@ -60,7 +61,7 @@ create table if not exists cast_schedule (
 );
 
 -- 감시(Watch)
-create table if not exists watches (
+create table if not exists ticat_watches (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
   type text not null check (type in ('actor','performance','inventory')),
@@ -70,13 +71,13 @@ create table if not exists watches (
   expires_at timestamptz,
   created_at timestamptz default now()
 );
-create unique index if not exists watches_dedupe on watches(user_id, type, (target::text)) where active;
+create unique index if not exists ticat_watches_dedupe on ticat_watches(user_id, type, (target::text)) where active;
 
 -- 알림
-create table if not exists notifications (
+create table if not exists ticat_notifications (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
-  watch_id uuid references watches(id) on delete set null,
+  watch_id uuid references ticat_watches(id) on delete set null,
   kind text not null,                  -- cast_radar / new_show / seat_released
   title text not null,
   body text,
@@ -89,7 +90,7 @@ create table if not exists notifications (
 );
 
 -- 웹 푸시 구독
-create table if not exists push_subscriptions (
+create table if not exists ticat_push_subscriptions (
   endpoint text primary key,
   user_id uuid not null references auth.users(id) on delete cascade,
   p256dh text not null,
@@ -98,7 +99,7 @@ create table if not exists push_subscriptions (
 );
 
 -- Agent 로그 (Observability)
-create table if not exists agent_logs (
+create table if not exists ticat_agent_logs (
   id uuid primary key default gen_random_uuid(),
   trace_id text not null,
   user_id uuid,
@@ -113,21 +114,21 @@ create table if not exists agent_logs (
 );
 
 -- RLS: 본인 데이터만
-alter table profiles enable row level security;
-alter table tickets enable row level security;
-alter table watches enable row level security;
-alter table notifications enable row level security;
-alter table push_subscriptions enable row level security;
-alter table performances enable row level security;
-alter table cast_schedule enable row level security;
-alter table agent_logs enable row level security;
+alter table ticat_profiles enable row level security;
+alter table ticat_tickets enable row level security;
+alter table ticat_watches enable row level security;
+alter table ticat_notifications enable row level security;
+alter table ticat_push_subscriptions enable row level security;
+alter table ticat_performances enable row level security;
+alter table ticat_cast_schedule enable row level security;
+alter table ticat_agent_logs enable row level security;
 
-create policy "own profile" on profiles for all using (auth.uid() = id) with check (auth.uid() = id);
-create policy "own tickets" on tickets for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
-create policy "own watches" on watches for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
-create policy "own notifications" on notifications for select using (auth.uid() = user_id);
-create policy "own notifications update" on notifications for update using (auth.uid() = user_id);
-create policy "own push" on push_subscriptions for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
-create policy "public performances" on performances for select using (true);
-create policy "public cast" on cast_schedule for select using (true);
+create policy "ticat own profile" on ticat_profiles for all using (auth.uid() = id) with check (auth.uid() = id);
+create policy "ticat own tickets" on ticat_tickets for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "ticat own watches" on ticat_watches for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "ticat own notifications" on ticat_notifications for select using (auth.uid() = user_id);
+create policy "ticat own notifications update" on ticat_notifications for update using (auth.uid() = user_id);
+create policy "ticat own push" on ticat_push_subscriptions for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "ticat public performances" on ticat_performances for select using (true);
+create policy "ticat public cast" on ticat_cast_schedule for select using (true);
 -- agent_logs: 서버(service role)만 접근

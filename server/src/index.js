@@ -46,8 +46,8 @@ app.get('/api/home', auth, async (req, res) => {
   const uid = req.user.id;
   const [profile, watches, notes] = await Promise.all([
     computeProfile(uid),
-    db.from('watches').select('id,type,target,last_checked_at').eq('user_id', uid).eq('active', true),
-    db.from('notifications').select('id,kind,title,body,url,created_at,read_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(5),
+    db.from('ticat_watches').select('id,type,target,last_checked_at').eq('user_id', uid).eq('active', true),
+    db.from('ticat_notifications').select('id,kind,title,body,url,created_at,read_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(5),
   ]);
   res.json({ profile, watches: watches.data || [], notifications: notes.data || [] });
 });
@@ -56,7 +56,7 @@ app.get('/api/home', auth, async (req, res) => {
 app.post('/api/push/subscribe', auth, async (req, res) => {
   const s = req.body;
   if (!s?.endpoint || !s?.keys?.p256dh || !s?.keys?.auth) return res.status(400).json({ error: 'invalid subscription' });
-  await db.from('push_subscriptions').upsert({ endpoint: s.endpoint, user_id: req.user.id, p256dh: s.keys.p256dh, auth: s.keys.auth });
+  await db.from('ticat_push_subscriptions').upsert({ endpoint: s.endpoint, user_id: req.user.id, p256dh: s.keys.p256dh, auth: s.keys.auth });
   res.json({ ok: true });
 });
 app.get('/api/push/key', (_req, res) => res.json({ key: process.env.VAPID_PUBLIC_KEY || null }));
