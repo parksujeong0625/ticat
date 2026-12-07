@@ -184,6 +184,27 @@ export const TOOLS = [
     },
   },
   {
+    name: 'get_seat_reviews',
+    grade: 'R',
+    description: '공연장 좌석 평가(사용자들이 직접 앉아본 좌석의 시야·음향·편안함·종합 점수와 한 줄 평)를 공연장·층·구역별로 집계해 돌려준다. "어디 앉아야 잘 보여?", "샤롯데 2층 어때?" 같은 질문에 쓴다. 평가 수가 적으면 그렇다고 말한다.',
+    input_schema: { type: 'object', properties: { venue: { type: 'string', description: '공연장 이름 일부 (예: 샤롯데)' }, floor: { type: 'string' } }, required: ['venue'] },
+    run: async ({ venue, floor }) => {
+      let q = db.from('ticat_seat_reviews').select('venue,floor,zone,row_no,view_score,sound_score,comfort_score,overall,tags,comment,show_title').ilike('venue', `%${venue}%`).order('created_at', { ascending: false }).limit(300);
+      if (floor) q = q.ilike('floor', `%${floor}%`);
+      const { data, error } = await q;
+      if (error) throw error;
+      const groups = {};
+      for (const r of data || []) {
+        const k = [r.floor, r.zone, r.row_no].filter(Boolean).join(' ') || '위치 미상';
+        const g = (groups[k] ||= { area: k, n: 0, overall: 0, view: 0, sound: 0, tags: {} });
+        g.n++; g.overall += r.overall; g.view += r.view_score || r.overall; g.sound += r.sound_score || r.overall;
+        for (const t of r.tags || []) g.tags[t] = (g.tags[t] || 0) + 1;
+      }
+      const areas = Object.values(groups).map((g) => ({ area: g.area, reviews: g.n, overall: +(g.overall / g.n).toFixed(1), view: +(g.view / g.n).toFixed(1), sound: +(g.sound / g.n).toFixed(1), top_tags: Object.entries(g.tags).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t]) => t) })).sort((a, b) => b.overall - a.overall || b.reviews - a.reviews);
+      return { venue_query: venue, total_reviews: data?.length || 0, areas: areas.slice(0, 15), recent_comments: (data || []).filter((r) => r.comment).slice(0, 5).map((r) => ({ area: [r.floor, r.zone, r.row_no].filter(Boolean).join(' '), overall: r.overall, comment: r.comment })) };
+    },
+  },
+  {
     name: 'create_watch',
     grade: 'W',
     description: '배우 또는 공연 감시를 저장한다. 배우 감시는 그 배우의 새 공연·출연 정보가 올라오면 알림을 보낸다. 이미 같은 감시가 있으면 그대로 둔다.',
