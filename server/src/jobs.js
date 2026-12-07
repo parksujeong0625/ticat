@@ -31,7 +31,7 @@ export async function syncKopis({ windows = 4, maxDetails = 150, incremental = t
     const k = known.get(r.id);
     if (k && k.cast_text && fetched >= maxDetails / 2) {
       // 이미 상세가 있는 공연은 목록 필드만 갱신
-      await db.from('ticat_performances').update({ state: r.state, end_date: r.end_date, updated_at: new Date().toISOString() }).eq('id', r.id);
+      await db.from('ticat_performances').update({ state: r.state, end_date: r.end_date, area: r.area, updated_at: new Date().toISOString() }).eq('id', r.id);
       continue;
     }
     if (fetched >= maxDetails) break;

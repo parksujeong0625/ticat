@@ -47,6 +47,7 @@ export async function listMusicals({ from = new Date(), days = 31, page = 1, row
     poster: d.poster,
     genre: d.genrenm,
     state: d.prfstate,
+    area: d.area || null,
   }));
 }
 
@@ -67,6 +68,7 @@ export async function detail(id) {
     poster: d.poster,
     genre: d.genrenm,
     state: d.prfstate,
+    area: d.area || null,
     booking_links: arr(d.relates?.relate).map((r) => ({ name: r.relatenm, url: r.relateurl })).filter((r) => r.url),
     is_original: d.musicalcreate === 'Y',
     is_license: d.musicallicense === 'Y',

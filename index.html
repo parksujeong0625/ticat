@@ -336,11 +336,12 @@ async function loadGuest() {
   $('#tasteNudge').style.display = 'none'; $('#memberOnly').style.display = 'none';
   $('#recoNote').textContent = '예매처가 열린 공연';
   const today = new Date().toISOString().slice(0, 10), to = new Date(Date.now() + 45 * 864e5).toISOString().slice(0, 10);
-  const { data, error } = await sb.from('ticat_performances').select('id,title,venue,start_date,end_date,cast_text,poster,booking_links').lte('start_date', to).gte('end_date', today).neq('cast_text', '').limit(300);
+  const { data, error } = await sb.from('ticat_performances').select('id,title,venue,area,start_date,end_date,cast_text,poster,booking_links').lte('start_date', to).gte('end_date', today).neq('cast_text', '').limit(400);
   if (error) { $('#recoList').innerHTML = '<div class="empty">공연 정보를 불러오지 못했어요</div>'; return; }
   const runDays = (p) => (Date.parse(p.end_date) - Date.parse(p.start_date)) / 864e5;
-  const picks = (data || []).filter((p) => (p.booking_links || []).length && !/어린이|아동|키즈|가족뮤지컬/.test(p.title))
-    .sort((a, b) => runDays(b) - runDays(a)).slice(0, 8)
+  const seoul = (p) => (!p.area || p.area.includes('서울') ? 1 : 0);
+  const picks = (data || []).filter((p) => (p.booking_links || []).length && !/어린이|아동|키즈|가족뮤지컬/.test(`${p.title} ${p.venue || ''}`))
+    .sort((a, b) => seoul(b) - seoul(a) || runDays(b) - runDays(a)).slice(0, 8)
     .map((p) => ({ ...p, reasons: [`${p.venue || ''}`, (p.cast_text || '').split(',').slice(0, 3).join(', ') + ((p.cast_text || '').split(',').length > 3 ? ' 등' : '')].filter(Boolean) }));
   $('#recoList').innerHTML = picks.length ? picks.map(recoCard).join('') : '<div class="empty">조건에 맞는 공연을 아직 못 찾았어요</div>';
 }

@@ -150,7 +150,7 @@ export const TOOLS = [
     },
     run: async ({ from = today(), to = plusDays(30), k = 3, exclude_seen = true }, ctx) => {
       const [profile, tickets] = await Promise.all([computeProfile(ctx.userId), myTickets(ctx.userId)]);
-      const { data } = await db.from('ticat_performances').select('id,title,venue,start_date,end_date,cast_text,price_text,poster,booking_links,is_original,is_license,schedule_text').lte('start_date', to).gte('end_date', from).limit(600);
+      const { data } = await db.from('ticat_performances').select('id,title,venue,area,start_date,end_date,cast_text,price_text,poster,booking_links,is_original,is_license,schedule_text').lte('start_date', to).gte('end_date', from).limit(600);
       const seen = new Set(tickets.map((t) => t.title));
       const st = profile.stated;
       const budget = st.budget_per_show || profile.price_median;
@@ -166,10 +166,14 @@ export const TOOLS = [
         if (budget && mp) { if (mp <= budget) { s += 0.05; reasons.push(`예산 안 (최저 ${mp.toLocaleString()}원~)`); } else if (mp > budget * 1.3) s -= 0.1; }
         if (st.pref_days.length && p.schedule_text && st.pref_days.some((d) => p.schedule_text.includes(d))) { s += 0.04; reasons.push(`${st.pref_days.join('·')}요일 공연 있음`); }
         if (profile.top_venues.some((v) => v.name === p.venue)) { s += 0.05; reasons.push(`자주 가는 ${p.venue}`); }
-        if (/어린이|아동|키즈|가족뮤지컬/.test(p.title) && !st.fav_styles.includes('가족')) s -= 0.2;
+        if (/어린이|아동|키즈|가족뮤지컬/.test(`${p.title} ${p.venue || ''}`) && !st.fav_styles.includes('가족')) s -= 0.5;
+        const REG = { '서울': ['서울'], '경기·인천': ['경기', '인천'], '부산': ['부산'], '대구': ['대구'], '광주': ['광주'], '대전': ['대전'] };
+        const want = REG[st.region] || (st.region === '기타' || !st.region ? null : null);
+        const myArea = want || ['서울']; // 지역 미설정이면 서울 우선
+        if (p.area) { if (myArea.some((a) => p.area.includes(a))) s += 0.05; else s -= want ? 0.6 : 0.15; }
         if (seen.has(p.title)) { s -= exclude_seen ? 1 : 0.3 * (1 - profile.rewatch_ratio); reasons.push('이미 본 작품'); }
         else reasons.push('아직 안 본 작품');
-        return { id: p.id, title: p.title, venue: p.venue, start_date: p.start_date, end_date: p.end_date, poster: p.poster, price_text: p.price_text, booking_links: p.booking_links, cast_text: (p.cast_text || '').slice(0, 120), score: +s.toFixed(3), reasons };
+        return { id: p.id, title: p.title, venue: p.venue, area: p.area, start_date: p.start_date, end_date: p.end_date, poster: p.poster, price_text: p.price_text, booking_links: p.booking_links, cast_text: (p.cast_text || '').slice(0, 120), score: +s.toFixed(3), reasons };
       }).filter((p) => !(exclude_seen && seen.has(p.title))).sort((a, b) => b.score - a.score);
       const personalized = scored.some((p) => p.score > 0.1);
       return { profile_confidence: profile.confidence, personalized, items: scored.slice(0, k) };

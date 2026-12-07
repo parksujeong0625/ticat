@@ -37,7 +37,9 @@ async function maybeRunJobs() {
   try {
     const { data } = await db.from('ticat_performances').select('updated_at').order('updated_at', { ascending: false }).limit(1);
     const last = data?.[0]?.updated_at ? Date.parse(data[0].updated_at) : 0;
-    if (Date.now() - last > 20 * 3600e3) console.log('sync', JSON.stringify(await syncKopis({ incremental: last > 0, maxDetails: last > 0 ? 150 : 400 })));
+    const { count: noArea } = await db.from('ticat_performances').select('id', { count: 'exact', head: true }).is('area', null);
+    if ((noArea || 0) > 50) console.log('area backfill', JSON.stringify(await syncKopis({ incremental: false, maxDetails: 60 })));
+    else if (Date.now() - last > 20 * 3600e3) console.log('sync', JSON.stringify(await syncKopis({ incremental: last > 0, maxDetails: last > 0 ? 150 : 400 })));
     if (Date.now() - lastRadar > 50 * 60e3) { lastRadar = Date.now(); console.log('radar', JSON.stringify(await castRadar())); }
   } catch (e) { console.error('jobs', e); } finally { running = false; }
 }
