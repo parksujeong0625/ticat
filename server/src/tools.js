@@ -107,7 +107,7 @@ export const TOOLS = [
       },
     },
     run: async ({ query, actor, from = today(), to = plusDays(60) }) => {
-      let q = db.from('ticat_performances').select('id,title,venue,start_date,end_date,cast_text,price_text,poster,state').lte('start_date', to).gte('end_date', from).limit(30);
+      let q = db.from('ticat_performances').select('id,title,venue,start_date,end_date,cast_text,price_text,poster,state,booking_links,schedule_text').lte('start_date', to).gte('end_date', from).limit(30);
       if (query) q = q.ilike('title', `%${query}%`);
       if (actor) q = q.ilike('cast_text', `%${actor}%`);
       const { data, error } = await q;
@@ -134,7 +134,7 @@ export const TOOLS = [
     },
     run: async ({ from = today(), to = plusDays(30), k = 3, exclude_seen = true }, ctx) => {
       const [profile, tickets] = await Promise.all([computeProfile(ctx.userId), myTickets(ctx.userId)]);
-      const { data } = await db.from('ticat_performances').select('id,title,venue,start_date,end_date,cast_text,price_text,poster').lte('start_date', to).gte('end_date', from).limit(300);
+      const { data } = await db.from('ticat_performances').select('id,title,venue,start_date,end_date,cast_text,price_text,poster,booking_links,is_original').lte('start_date', to).gte('end_date', from).limit(300);
       const seen = new Set(tickets.map((t) => t.title));
       const scored = (data || []).map((p) => {
         const reasons = [];

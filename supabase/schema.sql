@@ -43,6 +43,10 @@ create table if not exists ticat_performances (
   schedule_text text,
   poster text,
   state text,                          -- 공연예정 / 공연중 / 공연완료
+  booking_links jsonb default '[]',    -- KOPIS relates: [{name,url}] 예매처 Deep Link
+  is_original boolean,                 -- 창작 뮤지컬
+  is_license boolean,                  -- 라이선스 뮤지컬
+  runtime text,
   first_seen_at timestamptz default now(),
   updated_at timestamptz default now()
 );
