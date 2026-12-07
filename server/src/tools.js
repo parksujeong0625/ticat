@@ -170,7 +170,9 @@ export const TOOLS = [
         const run = (Date.parse(p.end_date) - Date.parse(p.start_date)) / 864e5;
         if (run >= 28) s += 0.08; else if (run >= 7) s += 0.03; else if (run < 2) s -= 0.08;
         if (/청소년|단원|발표회|정기공연|동아리|학생/.test(p.title)) s -= 0.15;
-        if (/어린이|아동|키즈|가족뮤지컬/.test(`${p.title} ${p.venue || ''}`) && !st.fav_styles.includes('가족')) s -= 0.5;
+        if (/어린이|아동|키즈|가족뮤지컬/.test(`${p.title} ${p.venue || ''}`)) s -= st.fav_styles.includes('가족') ? 0.2 : 0.5;
+        // 지역 순회·구민회관 공연(제목에 [서울 금천] 같은 표기)은 픽 대상에서 뒤로
+        if (/\[[^\]]*(서울|경기|인천|부산|대구|광주|대전|울산|세종|강원|충|전|경|제주)[^\]]*\]|\[[가-힣]{1,4}\]$/.test(p.title)) s -= 0.2;
         const REG = { '서울': ['서울'], '경기·인천': ['경기', '인천'], '부산': ['부산'], '대구': ['대구'], '광주': ['광주'], '대전': ['대전'] };
         const want = REG[st.region] || (st.region === '기타' || !st.region ? null : null);
         const myArea = want || ['서울']; // 지역 미설정이면 서울 우선
