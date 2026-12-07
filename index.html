@@ -143,7 +143,7 @@ input.i,select.i,textarea.i{width:100%;border:1px solid var(--line);border-radiu
         <div id="pickMain"><div class="empty">고르는 중… (서버가 잠들어 있으면 30초쯤 걸려요)</div></div>
         <div id="pickAlt"></div>
 
-        <h2>🤝 지금 용병 구해요 <small><a href="#" data-go="mate">전체 보기</a></small></h2>
+        <h2>🤝 용병구함 <small><a href="#" data-go="mate">전체 보기</a></small></h2>
         <div id="homeMate"><div class="empty">불러오는 중…</div></div>
 
         <h2>💺 방금 올라온 인증 좌석 <small><a href="#" data-go="seats">좌석 보기</a></small></h2>
@@ -246,7 +246,7 @@ input.i,select.i,textarea.i{width:100%;border:1px solid var(--line);border-radiu
 
       <!-- 품앗이 티켓팅 -->
       <section class="screen" id="s-mate">
-        <h1 style="font-size:18px">🤝 용병 · 품앗이 티켓팅</h1>
+        <h1 style="font-size:18px">🤝 용병구함</h1>
         <p class="muted" style="margin:0">티켓 오픈 때 서로 같이 예매를 시도해 주고, 도움은 장부에 남겨 서로 갚아요.</p>
         <details class="rules" style="margin-top:10px" open>
           <summary><b>꼭 지켜 주세요 (어기면 이용이 정지돼요)</b></summary>
@@ -256,7 +256,7 @@ input.i,select.i,textarea.i{width:100%;border:1px solid var(--line);border-radiu
           · 본인 확인이 필요한 공연은 양도가 안 될 수 있으니 예매처 규정을 먼저 확인해요<br>
           · 매크로 사용, 되팔기 목적 요청은 신고해 주세요 · 요청은 30일에 4번까지
         </details>
-        <div class="card" style="margin-top:12px" id="mateLedger"><span class="muted">로그인하면 내 품앗이 장부를 볼 수 있어요</span></div>
+        <div class="card" style="margin-top:12px" id="mateLedger"><span class="muted">로그인하면 내 용병 장부를 볼 수 있어요</span></div>
         <div id="mateOwe"></div>
         <button class="btn block" style="margin-top:12px" id="mateReqBtn">🙋 용병 요청하기</button>
         <form id="mateForm" class="card" style="margin-top:12px;display:none">
@@ -342,7 +342,7 @@ input.i,select.i,textarea.i{width:100%;border:1px solid var(--line);border-radiu
       <button data-go="home" class="on">🎯<span>픽</span></button>
       <button data-go="seats">💺<span>좌석</span></button>
       <button data-go="chat">🐱<span>TiCAT</span></button>
-      <button data-go="mate">🤝<span>용병</span></button>
+      <button data-go="mate">🤝<span>용병구함</span></button>
       <button data-go="info">👤<span>MY</span></button>
     </nav>
   </div>
@@ -756,7 +756,7 @@ function myReqCard(r) {
 }
 $('#s-mate').addEventListener('click', async (e) => {
   const t = e.target.closest('button'); if (!t) return;
-  const need = () => { if (!session) { askLogin('품앗이에 참여하려면 로그인이 필요해요.'); return true; } };
+  const need = () => { if (!session) { askLogin('용병구함에 참여하려면 로그인이 필요해요.'); return true; } };
   if (t.dataset.help) {
     if (need()) return;
     const msg = prompt('요청자에게 한마디 (예: 저도 그 시간 대기할게요! 몇 시 몇 분부터 같이 시도해요)') ?? ''; if (!okText(msg)) return toast(RULE_MSG);
